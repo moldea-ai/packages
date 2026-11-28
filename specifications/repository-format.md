@@ -69,7 +69,7 @@ A **binding** is a repository reference that explicitly connects `moldea` semant
 
 ### Impact path
 
-An **impact path** is an exact path or simple glob under `affectedBy` for code or configuration that implements a fact or enforces a rule the owner states, a project-owned model-facing asset that governs behavior, or the authoritative source of a directly governed authored deliverable. A match calls for checking whether the owner's stated facts still hold or its stated rules are followed. Relevance can end without an edit. Human documentation stays out of impact paths, including guides, procedures, policies, READMEs, records, approvals and receipts. Link those docs from their owner. Presentation, build and CI qualify only as the sole enforcement point of a stated rule.
+An **impact path** is an exact path or simple glob under `affectedBy` for code or configuration that implements a fact or enforces a rule the owner states, a project-owned model-facing asset that governs behavior, or the authoritative source of a directly governed authored deliverable. A match calls for checking whether the owner's stated facts still hold or its stated rules are followed. Relevance can end without an edit. Link human docs (guides, procedures, policies, READMEs, records, approvals, receipts) from their owner. Declare none directly. Keep coherent code in one glob with incidental human docs. Never list files to exclude docs. Reject globs chiefly covering docs or other ineligible content. Presentation, build and CI qualify only as the sole enforcement point of a stated rule.
 
 ### Agent description
 
