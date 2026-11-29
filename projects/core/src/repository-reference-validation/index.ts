@@ -464,20 +464,24 @@ export const validateRepositoryReferences = async (
           exportCheck: 'not-checked',
           exportNotCheckedReason: 'unresolved-exports',
         };
-      else if (inventory.names.has(candidate.symbol)) record = { ...base, exportCheck: 'passed' };
       else {
-        record = { ...base, exportCheck: 'failed' };
-        collector.add({
-          code: 'MOLDEA_REFERENCE_EXPORT_MISSING',
-          entity: candidate.entity,
-          path: manifestPath,
-          pointer: candidate.pointer,
-          details: {
-            referencedPath: candidate.path,
-            symbol: candidate.symbol,
-            relationship: candidate.relationship,
-          },
-        });
+        const exportLineRange = inventory.ranges.get(candidate.symbol);
+        if (exportLineRange !== undefined)
+          record = { ...base, exportCheck: 'passed', exportLineRange };
+        else {
+          record = { ...base, exportCheck: 'failed' };
+          collector.add({
+            code: 'MOLDEA_REFERENCE_EXPORT_MISSING',
+            entity: candidate.entity,
+            path: manifestPath,
+            pointer: candidate.pointer,
+            details: {
+              referencedPath: candidate.path,
+              symbol: candidate.symbol,
+              relationship: candidate.relationship,
+            },
+          });
+        }
       }
     }
     // Coverage admission is bounded independently from diagnostics and source parsing.

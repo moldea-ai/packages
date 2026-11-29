@@ -7,13 +7,15 @@ import type { IExportInventory } from './types.js';
 
 // 512 bytes per potential syntax node, conservatively bounded by source byte length
 const NODE_BYTES_PER_SOURCE_BYTE = 512;
+// UTF-16 offsets and the physical line index coexist with the syntax tree
+const SOURCE_LOCATOR_BYTES_PER_SOURCE_BYTE = 16;
 
 /** Identifies syntax-only source formats with explicit runtime export semantics. */
 export const isSupportedExportSource = (path: string): boolean =>
   !/\.d\.(?:ts|tsx|mts|cts)$/.test(path) && /\.(?:ts|tsx|mts|cts|js|mjs|jsx)$/.test(path);
 
 /**
- * Checks a declared source when budgets allow, retaining only its export-name set.
+ * Checks a declared source when budgets allow, retaining only export names and line ranges.
  * @returns A conclusive inventory or the precise reason analysis could not run.
  * @throws
  * - RESOURCE_LIMIT_EXCEEDED: A Core resource limit was exceeded.
@@ -36,7 +38,8 @@ export const readExportInventory = async (
   if (!isSupportedExportSource(path))
     return { kind: 'not-checked', reason: 'unsupported-file-type' };
   const ledger = getRetainedMemory(reader);
-  const reservation = 65_536 + byteLength * (8 + NODE_BYTES_PER_SOURCE_BYTE);
+  const reservation =
+    65_536 + byteLength * (8 + SOURCE_LOCATOR_BYTES_PER_SOURCE_BYTE + NODE_BYTES_PER_SOURCE_BYTE);
   // source bytes and the first page coexist with the syntax reservation during the read
   const readHeadroom = Math.max(1, byteLength + Math.min(65_536, byteLength));
   if (byteLength > maxFileBytes || !ledger.tryReserve(reservation + readHeadroom))
@@ -56,7 +59,7 @@ export const readExportInventory = async (
       const result = inventoryExports(path, source.bytes);
       if (result.kind === 'parsed') {
         let bytes = 64;
-        for (const name of result.names) bytes += 64 + name.length * 2;
+        for (const name of result.ranges.keys()) bytes += 128 + name.length * 2;
         // Admission includes the inventory while the syntax reservation is still live.
         ledger.reserve(bytes);
       }

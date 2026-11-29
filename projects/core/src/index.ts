@@ -1,6 +1,7 @@
 // binding check contracts
 export type {
   IBindingRelationship,
+  IExportLineRange,
   IExportNotCheckedReason,
   IBindingCoverage,
   IBindingCoverageCounts,
