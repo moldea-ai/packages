@@ -20,7 +20,7 @@ Each reported binding coverage record includes `fileCheck`, `exportCheck`, and t
 
 ## Resource budgets
 
-These defaults describe CLI 15 with Core 10. Options take byte counts or positive safe-integer counts as appropriate.
+These defaults describe CLI 15.1 with Core 12. Options take byte counts or positive safe-integer counts as appropriate.
 
 | Option                 |               Default | Scope                                                                              |
 | ---------------------- | --------------------: | ---------------------------------------------------------------------------------- |

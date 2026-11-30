@@ -23,6 +23,12 @@ export type IExportNotCheckedReason =
   | 'unparseable-source'
   | 'resource-limit';
 
+// one-based inclusive physical lines in the bound file
+export interface IExportLineRange {
+  readonly startLine: number;
+  readonly endLine: number;
+}
+
 // file existence and export checks never establish runtime wiring
 export type IBindingCoverage = {
   entity: IDiagnosticEntity;
@@ -31,7 +37,7 @@ export type IBindingCoverage = {
   symbol: string | null;
   fileCheck: 'passed';
 } & (
-  | { exportCheck: 'passed' }
+  | { exportCheck: 'passed'; exportLineRange: IExportLineRange }
   | { exportCheck: 'failed' }
   | { exportCheck: 'not-checked'; exportNotCheckedReason: IExportNotCheckedReason }
 );

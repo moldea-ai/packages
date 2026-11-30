@@ -110,6 +110,8 @@ Callers can supply validated Core limits. These are accounting controls, not a s
 - `coverage`: file and syntax-only export check records
 - `all`: every assignment, metadata, diagnostic, and coverage item in deterministic order
 
+In validation and paged inspection, a binding with `exportCheck: 'passed'` has an `exportLineRange` with one-based, inclusive `startLine` and `endLine` coordinates in the bound file. Core counts physical lines delimited by LF, CRLF, or CR. A local alias uses its unique top-level runtime declaration when identifiable, including a function's implementation for an overloaded function. External re-exports and ambiguous aliases use their authored export statement. The range of a variable declaration uses its containing statement. Failed or inconclusive checks omit the field.
+
 Each `agent` item contains the canonical `agentId`. It does not contain a path, body, digest, relationship, execution result, or runtime-publication claim. The aggregate `agents` count describes the complete canonical agent collection, while `metadata` continues to count asset-metadata items only. Page totals include every record in the selected view.
 
 The returned inspection exposes synchronous `readPage({ view, maxItems, cursor? })` calls. Those page reads perform no repository access, validation, source analysis, sorting, or digesting. Cursors bind progress to the inspection digest and selected view, so a cursor cannot resume another project state or output shape. Agent assignments participate in that digest, which invalidates continuation when a declared runtime changes.

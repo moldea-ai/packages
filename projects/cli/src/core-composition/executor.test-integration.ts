@@ -94,6 +94,7 @@ describe('CLI Core composition through the real isolated boundary', () => {
           relationship: 'runtime-agent',
           fileCheck: 'passed',
           exportCheck: 'passed',
+          exportLineRange: { startLine: 1, endLine: 1 },
         },
       ],
       diagnostics: [

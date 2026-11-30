@@ -128,7 +128,7 @@ describe('schema 9 presentation projections', () => {
     const result = createMoldeaCliValidateProjection({
       ...createValidation([]),
       coverage: [
-        { ...COVERAGE, exportCheck: 'passed' },
+        { ...COVERAGE, exportCheck: 'passed', exportLineRange: { startLine: 1, endLine: 1 } },
         { ...COVERAGE, exportCheck: 'failed' },
         COVERAGE,
       ],

@@ -227,6 +227,7 @@ describe('universal binding coverage through Core', () => {
         symbol,
         fileCheck: 'passed',
         exportCheck: expected,
+        ...(expected === 'passed' ? { exportLineRange: { startLine: 1, endLine: 1 } } : {}),
       },
     ]);
     expect(result.valid).toBe(expected === 'passed');
@@ -243,6 +244,63 @@ describe('universal binding coverage through Core', () => {
         ? []
         : [{ code: 'MOLDEA_REFERENCE_EXPORT_MISSING', severity: 'error', group: 'references' }],
     );
+  });
+
+  test.each([
+    [
+      'local alias with a BOM and CRLF',
+      '\uFEFF// Lead\r\nconst local = (\r\n  42\r\n);\r\n\r\nexport { local as entry };\r\n',
+      2,
+      4,
+    ],
+    [
+      'overloaded local function',
+      '\nfunction local(input: string): string;\nfunction local(input: string) {\n  return input;\n}\nexport { local as entry };',
+      3,
+      5,
+    ],
+    [
+      'multiline external re-export',
+      '// Lead\nexport {\n  remote as entry,\n} from "./other.js";\n// Tail\n',
+      2,
+      4,
+    ],
+    [
+      'imported binding exported through a local list',
+      'import { remote as local } from "./other.js";\n\nexport { local as entry };',
+      3,
+      3,
+    ],
+    [
+      'ambiguous local declaration',
+      'var local = 1;\nvar local = 2;\n\nexport { local as entry };',
+      4,
+      4,
+    ],
+    [
+      'JavaScript Unicode separator within a physical line',
+      'const ignored = 1;\u2028export const entry =\n  1;\r// Tail',
+      1,
+      2,
+    ],
+    [
+      'multiline variable declaration list',
+      'export const\n  entry = 1,\n  another = 2;\n// Tail\n',
+      1,
+      3,
+    ],
+  ])('reports the inclusive export range for %s', async (_label, source, startLine, endLine) => {
+    const inspection = await createCore().createProjectInspection({
+      repository: createExportRepository(source),
+    });
+    expect(inspection.readPage({ view: 'coverage', maxItems: 1 }).page.records).toMatchObject([
+      {
+        item: {
+          kind: 'coverage',
+          coverage: { exportCheck: 'passed', exportLineRange: { startLine, endLine } },
+        },
+      },
+    ]);
   });
 
   test.each([
@@ -283,6 +341,7 @@ describe('universal binding coverage through Core', () => {
     expect(result.coverage).toMatchObject([
       { fileCheck: 'passed', exportCheck: 'not-checked', exportNotCheckedReason: reason },
     ]);
+    expect(result.coverage[0]).not.toHaveProperty('exportLineRange');
     expect(result.coverageCounts).toStrictEqual({
       bindings: 1,
       exportsPassed: 0,
@@ -354,7 +413,8 @@ describe('universal binding coverage through Core', () => {
         return source.readFilePage(path, options);
       },
     };
-    const limit = 2_200_000;
+    const parseReservation = 65_536 + 4096 * (8 + 16 + 512);
+    const limit = parseReservation + 4_544;
     const result = await createCore({
       limits: { maxRetainedBytes: limit },
     }).createProjectInspection({
@@ -368,7 +428,7 @@ describe('universal binding coverage through Core', () => {
         },
       },
     ]);
-    expect(result.resourceUsage.retainedBytes + 65_536 + 4096 * 520).toBeLessThanOrEqual(limit);
+    expect(result.resourceUsage.retainedBytes + parseReservation).toBeLessThanOrEqual(limit);
     expect(sourceReads).toBe(0);
   });
 
