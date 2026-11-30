@@ -100,7 +100,7 @@ importers:
         specifier: workspace:^15.0.0
         version: link:../../projects/cli
       '@moldea.ai/core':
-        specifier: workspace:^10.0.0
+        specifier: workspace:^12.0.0
         version: link:../../projects/core
       '@moldea.ai/repository':
         specifier: workspace:^4.0.0
@@ -157,7 +157,7 @@ importers:
   projects/cli:
     dependencies:
       '@moldea.ai/core':
-        specifier: workspace:^10.0.1
+        specifier: workspace:^12.0.0
         version: link:../core
       '@moldea.ai/repository':
         specifier: workspace:^4.0.0

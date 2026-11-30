@@ -247,6 +247,7 @@ export const createBindingExamples = async (): Promise<ICapabilityCase[]> => {
         symbol: 'canReturn',
         fileCheck: 'passed',
         exportCheck,
+        ...(exportCheck === 'passed' ? { exportLineRange: { startLine: 1, endLine: 1 } } : {}),
         ...(definition.reason === undefined ? {} : { exportNotCheckedReason: definition.reason }),
       },
     ]);

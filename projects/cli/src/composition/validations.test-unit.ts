@@ -57,9 +57,9 @@ describe('isMoldeaCliCompositionStateValid', () => {
   });
 
   test.each([
-    ['a future breaking major', '11.0.0'],
-    ['a prerelease', '10.0.1-rc.1'],
-    ['a patch below the supported Core minimum', '10.0.0'],
+    ['a future breaking major', '13.0.0'],
+    ['a prerelease', '12.0.0-rc.1'],
+    ['the preceding Core major', '11.9.9'],
     ['a release below the supported Core major', '9.2.1'],
   ])('rejects %s for a first-party package', (_description, version) => {
     const state = createTestCompositionState();
@@ -88,7 +88,7 @@ describe('isMoldeaCliCompositionStateValid', () => {
           ...state.packageMetadata,
           installedPackageVersions: {
             ...(state.packageMetadata.installedPackageVersions ?? {}),
-            '@moldea.ai/core': '10.9.9',
+            '@moldea.ai/core': '12.9.9',
           },
         },
       }),
