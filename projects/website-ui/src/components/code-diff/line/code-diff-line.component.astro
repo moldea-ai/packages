@@ -31,7 +31,7 @@ for (const token of line?.tokens ?? []) {
     kind === 'added' && 'bg-(--syntax-string)/8',
     kind === 'empty' && 'bg-secondary/30',
     hasLeadingInset && 'pt-1',
-    hasTrailingInset && (overflow === 'scroll' ? 'pb-(--website-ui-code-scrollbar-inset)' : 'pb-1'),
+    hasTrailingInset && 'pb-(--website-ui-diff-trailing-inset)',
   ]}
   data-diff-line={kind}
 >

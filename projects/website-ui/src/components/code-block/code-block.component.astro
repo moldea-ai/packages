@@ -2,6 +2,8 @@
 import { renderCodeBlock, type ICodeBlockLineOptions } from '@moldea.ai/website-ui/markdown';
 import type { ICodeOverflow } from '@moldea.ai/website-ui/code-presentation';
 
+import CodeOverflow from '../code-overflow/code-overflow.component.astro';
+
 // highlighted source, with a panel by default or a flat surface for composition inside another panel
 export interface Props extends ICodeBlockLineOptions {
   ariaLabel?: string;
@@ -43,7 +45,7 @@ const html = await renderCodeBlock(
     'prose-moldea min-w-0 text-sm [&_pre]:m-0 [&_pre]:text-xs [&_pre]:leading-6',
     variant === 'panel'
       ? '[&_pre]:p-4'
-      : '[&_pre]:rounded-none [&_pre]:border-0 [&_pre]:bg-transparent [&_pre]:p-0 [&_pre]:pb-1 [&_pre]:shadow-none [&_pre[data-code-overflow=scroll]]:pb-(--website-ui-code-scrollbar-inset)',
+      : '[&_pre]:rounded-none [&_pre]:border-0 [&_pre]:bg-transparent [&_pre]:p-0 [&_pre]:pb-(--website-ui-code-pre-bottom-inset) [&_pre]:shadow-none',
   ]}
 >
   {
@@ -68,3 +70,4 @@ const html = await renderCodeBlock(
   }
   <Fragment set:html={html} />
 </div>
+{variant === 'plain' && <CodeOverflow />}

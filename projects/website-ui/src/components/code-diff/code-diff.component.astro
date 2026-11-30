@@ -5,6 +5,8 @@ import type { ICodeDiffSection } from '@moldea.ai/website-ui/code-diff-model';
 import { resolveCodeOverflow } from '@moldea.ai/website-ui/code-presentation';
 import type { ICodeOverflow } from '@moldea.ai/website-ui/code-presentation';
 
+import CodeOverflow from '../code-overflow/code-overflow.component.astro';
+
 import CodeDiffRows from './rows/code-diff-rows.component.astro';
 
 // a build-time file comparison; the consumer chooses its placement and preferred layout
@@ -99,7 +101,10 @@ const renderedOverflow = hasMixedOverflow
             : undefined
         }
       >
-        <div class:list={[group.overflow === 'scroll' && 'w-max min-w-full']}>
+        <div
+          class:list={[group.overflow === 'scroll' && 'w-max min-w-full']}
+          data-website-ui-diff-scroll-content={group.overflow === 'scroll' ? '' : undefined}
+        >
           {view === 'split' && (
             <div class="hidden grid-cols-2 border-b border-border bg-secondary/30 text-xs font-medium @2xl/diff:grid">
               <p class="border-r border-border px-3 py-2">{beforeLabel}</p>
@@ -180,3 +185,4 @@ const renderedOverflow = hasMixedOverflow
       ))
   }
 </div>
+{renderedOverflow !== 'wrap' && <CodeOverflow />}

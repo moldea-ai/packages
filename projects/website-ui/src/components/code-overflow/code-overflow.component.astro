@@ -1,0 +1,83 @@
+<script>
+  const OVERFLOW_ATTRIBUTE = 'data-website-ui-code-overflowing';
+  const COMPACT_SOURCE_SELECTOR = '[data-code-variant="plain"] > pre[data-code-overflow="scroll"]';
+  const DIFF_SELECTOR = '[data-diff-overflow="scroll"], [data-diff-group-overflow="scroll"]';
+
+  interface ICodeScrollSurface {
+    viewport: HTMLElement;
+    content: HTMLElement;
+    numberedLine: HTMLElement | null;
+  }
+
+  let observer: ResizeObserver | undefined;
+
+  /** Measures the numbered source without the inset that an earlier observation may have added. */
+  const hasHorizontalOverflow = ({
+    viewport,
+    content,
+    numberedLine,
+  }: ICodeScrollSurface): boolean => {
+    if (viewport.clientWidth === 0) return false;
+    if (numberedLine === null) return viewport.scrollWidth > viewport.clientWidth;
+
+    const styles = getComputedStyle(viewport);
+    const availableWidth =
+      viewport.getBoundingClientRect().width -
+      parseFloat(styles.borderInlineStartWidth) -
+      parseFloat(styles.borderInlineEndWidth) -
+      parseFloat(styles.paddingInlineStart) -
+      parseFloat(styles.paddingInlineEnd);
+    const endInset = parseFloat(getComputedStyle(numberedLine).paddingInlineEnd);
+    return content.getBoundingClientRect().width - endInset > availableWidth;
+  };
+
+  const disconnect = (): void => {
+    observer?.disconnect();
+    observer = undefined;
+  };
+
+  /** Observes the active page's native code scrollports and their intrinsic-width content. */
+  const observeCodeOverflow = (): void => {
+    disconnect();
+    if (typeof ResizeObserver === 'undefined') return;
+
+    const surfacesByTarget = new Map<Element, ICodeScrollSurface>();
+    for (const viewport of document.querySelectorAll<HTMLElement>(
+      `${COMPACT_SOURCE_SELECTOR}, ${DIFF_SELECTOR}`,
+    )) {
+      const content = viewport.querySelector<HTMLElement>(
+        ':scope > code, :scope > [data-website-ui-diff-scroll-content], :scope > div > [data-website-ui-diff-scroll-content]',
+      );
+      if (content === null) continue;
+
+      const surface = {
+        viewport,
+        content,
+        numberedLine: content.querySelector<HTMLElement>(':scope > .code-source-line'),
+      };
+      surfacesByTarget.set(viewport, surface);
+      surfacesByTarget.set(content, surface);
+    }
+    if (surfacesByTarget.size === 0) return;
+
+    observer = new ResizeObserver((entries) => {
+      const affectedSurfaces = new Set(
+        entries
+          .map(({ target }) => surfacesByTarget.get(target))
+          .filter((surface) => surface !== undefined),
+      );
+      const measurements = Array.from(affectedSurfaces, (surface) => ({
+        viewport: surface.viewport,
+        overflows: hasHorizontalOverflow(surface),
+      }));
+      for (const { viewport, overflows } of measurements) {
+        viewport.toggleAttribute(OVERFLOW_ATTRIBUTE, overflows);
+      }
+    });
+    for (const target of surfacesByTarget.keys()) observer.observe(target);
+  };
+
+  document.addEventListener('astro:before-swap', disconnect);
+  document.addEventListener('astro:page-load', observeCodeOverflow);
+  observeCodeOverflow();
+</script>
