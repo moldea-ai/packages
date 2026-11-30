@@ -72,6 +72,58 @@ for (const width of [320, 1440]) {
         expect(
           (await new AxeBuilder({ page }).include('dialog[open]').analyze()).violations,
         ).toStrictEqual([]);
+        if (state.label === '2. File moved') {
+          const declaration = dialog.getByRole('group', {
+            name: 'Declared in: moldea/moldea.yaml',
+            exact: true,
+          });
+          await expect(declaration).toHaveAttribute('data-code-lines', '');
+          await expect(declaration).toHaveCSS('padding-bottom', '12px');
+          await expect(declaration.locator('code')).toHaveCSS('display', 'block');
+          expect(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+            ),
+          ).toBe(true);
+          if (width === 320) {
+            const scrollLimit = await declaration.evaluate(
+              (pre) => pre.scrollWidth - pre.clientWidth,
+            );
+            expect(scrollLimit).toBeGreaterThan(0);
+            await declaration.focus();
+            await expect(declaration).toBeFocused();
+            await expect(declaration).not.toHaveCSS('box-shadow', 'none');
+            await declaration.press('ArrowRight');
+            await expect
+              .poll(() => declaration.evaluate((pre) => pre.scrollLeft))
+              .toBeGreaterThan(0);
+
+            const geometry = await declaration.evaluate((pre) => {
+              const path = '/src/refund-policy.ts';
+              const walker = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT);
+              for (let textNode = walker.nextNode(); textNode; textNode = walker.nextNode()) {
+                const index = textNode.textContent?.indexOf(path) ?? -1;
+                if (index < 0) continue;
+
+                pre.scrollLeft = pre.scrollWidth;
+                const range = document.createRange();
+                range.setStart(textNode, index);
+                range.setEnd(textNode, index + path.length);
+                const text = range.getBoundingClientRect();
+                const viewportLeft = pre.getBoundingClientRect().left + pre.clientLeft;
+                return {
+                  scrollLeft: pre.scrollLeft,
+                  leftClearance: text.left - viewportLeft,
+                  rightClearance: viewportLeft + pre.clientWidth - text.right,
+                };
+              }
+              throw new Error('The numbered declaration has no refund policy path');
+            });
+            expect(geometry.scrollLeft).toBe(scrollLimit);
+            expect(geometry.leftClearance).toBeGreaterThanOrEqual(-1);
+            expect(geometry.rightClearance).toBeGreaterThanOrEqual(-1);
+          }
+        }
         const evaluationOpener = dialog.getByRole('button', {
           name: 'Evaluation details',
           exact: true,
@@ -131,9 +183,7 @@ test('keeps finding dialogs usable after client navigation and browser history',
       for (const animation of element.getAnimations()) animation.pause();
     });
   await page.goBack();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText(
-    'Guidance for the runtime you use.',
-  );
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('SDKs moldea works with');
   await expect(page.locator('html')).not.toHaveCSS('overflow', 'hidden');
   await page.goForward();
   await expect(dialog).toBeHidden();

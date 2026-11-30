@@ -45,6 +45,43 @@ declare global {
   }
 }
 
+/** Checks that the final token fits inside the visible scrollport at its horizontal limit. */
+const expectFinalTokenAtScrollEnd = async (
+  scroller: Locator,
+  codeSelector: string,
+): Promise<void> => {
+  const geometry = await scroller.evaluate((viewport, selector) => {
+    const body = viewport.querySelector(selector);
+    if (body === null) throw new Error('The scroll fixture has no source code');
+
+    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    const token = 'end-of-source';
+    for (let textNode = walker.nextNode(); textNode; textNode = walker.nextNode()) {
+      const index = textNode.textContent?.indexOf(token) ?? -1;
+      if (index < 0) continue;
+
+      viewport.scrollLeft = viewport.scrollWidth;
+      const range = document.createRange();
+      range.setStart(textNode, index);
+      range.setEnd(textNode, index + token.length);
+      const text = range.getBoundingClientRect();
+      const viewportLeft = viewport.getBoundingClientRect().left + viewport.clientLeft;
+      return {
+        scrollLeft: viewport.scrollLeft,
+        maxScrollLeft: viewport.scrollWidth - viewport.clientWidth,
+        leftClearance: text.left - viewportLeft,
+        rightClearance: viewportLeft + viewport.clientWidth - text.right,
+      };
+    }
+
+    throw new Error('The scroll fixture has no final token');
+  }, codeSelector);
+  expect(geometry.maxScrollLeft).toBeGreaterThan(0);
+  expect(geometry.scrollLeft).toBe(geometry.maxScrollLeft);
+  expect(geometry.leftClearance).toBeGreaterThanOrEqual(-1);
+  expect(geometry.rightClearance).toBeGreaterThanOrEqual(-1);
+};
+
 /** Executes native or JavaScript package-manager entrypoints without a platform shell. */
 const runPackageManager = (
   packageManagerEntrypoint: string,
@@ -230,7 +267,7 @@ describe('published website UI package', () => {
     const packResult = JSON.parse(output) as IPackDryRunResult;
     const packedPaths = packResult.files.map((file) => file.path);
 
-    expect(packResult).toMatchObject({ name: '@moldea.ai/website-ui', version: '6.0.0' });
+    expect(packResult).toMatchObject({ name: '@moldea.ai/website-ui', version: '6.0.1' });
     expect(readFileSync(path.join(projectDirectory, 'README.md'), 'utf8')).toContain(
       `pnpm add @moldea.ai/website-ui@${packResult.version}`,
     );
@@ -536,6 +573,8 @@ describe('published website UI package', () => {
         'const nonCopyableCodeProps = { source: "incomplete result", language: "text", copyable: false, ariaLabel: "Incomplete result" } satisfies ComponentProps<typeof CodeBlock>;',
         'const longProse = "Offer available times and send same-day requests to staff. ".repeat(32);',
         'const longCode = JSON.stringify({ instructions: longProse });',
+        'const longSourceLine = "available-slot-".repeat(32) + "end-of-source";',
+        'const longLiteral = "const request = " + JSON.stringify(longSourceLine) + ";";',
         'const fence = String.fromCharCode(96).repeat(3);',
         'let fenceIndex = 0;',
         'const fenceHtml = (await renderMarkdownFragment(["markdown", "text", "yaml", "json", ""].map((language) => [fence + language, longProse, fence].join("\\n")).join("\\n\\n"))).replaceAll(\'aria-label="Code block"\', () => `aria-label="Fenced source ${++fenceIndex}"`);',
@@ -610,11 +649,14 @@ describe('published website UI package', () => {
         '      <CodeBlock source={"instructions: " + longProse} language="yaml" ariaLabel="YAML block" />',
         '      <CodeBlock source={longCode} language="json" overflow="wrap" ariaLabel="Wrapped code block" />',
         '      <CodeBlock source={longProse} language="markdown" overflow="scroll" ariaLabel="Scrolling Markdown block" />',
+        '      <CodeBlock source={longLiteral} language="typescript" variant="plain" copyable={false} ariaLabel="Compact scrolling source" />',
+        '      <CodeBlock source={"Booking slots\\n" + longSourceLine} variant="plain" copyable={false} startingLineNumber={8} highlightedLines={[9]} ariaLabel="Numbered scrolling source" />',
         '      <div class="prose-moldea" data-overflow-fences set:html={fenceHtml} />',
         '      <div class="prose-moldea" data-overflow-table set:html={tableHtml} />',
         '      <CodeDiff oldValue={longProse} newValue={longProse + "Ask for approval."} language="markdown" ariaLabel="Markdown diff" />',
         '      <CodeDiff oldValue={longProse} newValue={longProse + "Ask for approval."} language="text" ariaLabel="Text diff" />',
         '      <CodeDiff oldValue={longCode} newValue={longCode.replace("instructions", "current")} language="json" ariaLabel="JSON diff" />',
+        '      <CodeDiff oldValue={longLiteral} newValue={longLiteral.replace("request", "booking")} language="typescript" ariaLabel="Final token diff" />',
         '      <CodeDiff oldValue={longProse} newValue={"New " + longProse} language="markdown" overflow="scroll" ariaLabel="Scrolling Markdown diff" />',
         '      <CodeDiff oldValue={longCode} newValue={longProse + longCode} language="typescript" view="split" overflow="wrap" ariaLabel="Wrapped split diff" />',
         '      <CodeDiff patch={mixedPatch} ariaLabel="Mixed patch" view="split" />',
@@ -1564,6 +1606,41 @@ describe('published website UI package', () => {
                   .toBeGreaterThan(0);
               }
             }
+            for (const name of ['Compact scrolling source', 'Numbered scrolling source']) {
+              const source = page.getByRole('group', { name, exact: true });
+              expect(await source.evaluate((node) => getComputedStyle(node).paddingBottom)).toBe(
+                '12px',
+              );
+              await source.focus();
+              expect(await source.evaluate((node) => getComputedStyle(node).boxShadow)).not.toBe(
+                'none',
+              );
+              await source.press('ArrowRight');
+              await expect
+                .poll(() => source.evaluate((node) => node.scrollLeft))
+                .toBeGreaterThan(0);
+              await expectFinalTokenAtScrollEnd(source, 'code');
+            }
+            const numbered = page.getByRole('group', {
+              name: 'Numbered scrolling source',
+              exact: true,
+            });
+            const numberedWidth = await numbered.evaluate((pre) => {
+              const code = pre.querySelector('code')!;
+              return {
+                display: getComputedStyle(code).display,
+                sourceWidth: code.getBoundingClientRect().width,
+                viewportWidth: pre.clientWidth,
+              };
+            });
+            expect(numberedWidth.display).toBe('block');
+            expect(numberedWidth.sourceWidth).toBeGreaterThan(numberedWidth.viewportWidth);
+            const finalTokenDiff = page.getByRole('region', {
+              name: 'Final token diff',
+              exact: true,
+            });
+            await expectFinalTokenAtScrollEnd(finalTokenDiff, '[data-diff-line="removed"] code');
+            await expectFinalTokenAtScrollEnd(finalTokenDiff, '[data-diff-line="added"] code');
             expect(
               await page.locator('[data-overflow-fences] pre').evaluateAll((nodes) =>
                 nodes.map((node) => ({
@@ -1579,9 +1656,10 @@ describe('published website UI package', () => {
               { mode: 'scroll', whiteSpace: 'pre', hasOverflow: true },
               { mode: 'scroll', whiteSpace: 'pre', hasOverflow: true },
             ]);
-            for (const [name, rowCount] of [
-              ['Changed edge spacing', 4],
-              ['Unchanged edge spacing', 2],
+            for (const [name, rowCount, bottomInset] of [
+              ['Changed edge spacing', 4, 12],
+              ['Unchanged edge spacing', 2, 12],
+              ['Booking changes', 4, 4],
             ] as const) {
               const comparison = page.getByRole('region', { name, exact: true });
               const spacing = await comparison.evaluate((node) => {
@@ -1598,11 +1676,11 @@ describe('published website UI package', () => {
                 };
               });
               expect(spacing).toStrictEqual({
-                height: rowCount * 24 + 8,
+                height: rowCount * 24 + 4 + bottomInset,
                 leadingGap: 0,
                 trailingGap: 0,
                 firstPadding: '4px',
-                lastPadding: '4px',
+                lastPadding: String(bottomInset) + 'px',
               });
             }
             const mixed = page.getByRole('region', { name: 'Mixed patch', exact: true });

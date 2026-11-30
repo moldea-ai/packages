@@ -71,6 +71,7 @@
   }
 
   html {
+    --website-ui-code-scrollbar-inset: 0.75rem;
     @apply bg-background font-sans text-foreground antialiased;
     color-scheme: light;
     scroll-behavior: smooth;
@@ -378,6 +379,13 @@
   .prose-moldea pre[data-code-overflow='wrap'] {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+  }
+
+  /* Let numbered source span its longest line inside the bounded scrollport. */
+  pre[data-code-lines][data-code-overflow='scroll'] > code {
+    display: block;
+    inline-size: max-content;
+    min-inline-size: 100%;
   }
 
   .prose-moldea .shiki,
