@@ -121,6 +121,65 @@ const revealAll = async (page: Page, id: string): Promise<void> => {
   while (await button.isVisible()) await button.click();
 };
 
+test('restores flush declaration spacing across the fit boundary and dialog reopen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 377, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`${route}#policy-reference-missing`);
+  const example = page.getByRole('dialog', {
+    name: 'The referenced policy is missing',
+    exact: true,
+  });
+  const trigger = example.getByRole('link', { name: /^View finding:/u });
+  await trigger.click();
+
+  const finding = page.getByRole('dialog', { name: 'Structural finding', exact: true });
+  const source = finding.getByRole('group', {
+    name: 'Declared in: moldea/moldea.yaml',
+    exact: true,
+  });
+  const lastRow = source.locator('[data-highlighted-line]');
+  await expect(lastRow).toHaveText('      - path: /src/returns/policy.ts', { useInnerText: false });
+  await page.evaluate(() => document.fonts.ready);
+
+  for (const width of [377, 374, 377]) {
+    await page.setViewportSize({ width, height: 900 });
+    const overflows = width === 374;
+    await expect(source).toHaveCSS('padding-bottom', '0px');
+    await expect(lastRow).toHaveCSS('padding-bottom', overflows ? '12px' : '0px');
+    await expect(lastRow).toHaveCSS('padding-right', overflows ? '16px' : '0px');
+    const geometry = await source.evaluate((pre) => {
+      const row = pre.querySelector('[data-highlighted-line]')!;
+      const gutter = row.querySelector('.code-line-number')!;
+      pre.scrollLeft = pre.scrollWidth;
+      const text = document.createRange();
+      text.selectNodeContents(row);
+      const bounds = pre.getBoundingClientRect();
+
+      return {
+        range: pre.scrollWidth - pre.clientWidth,
+        scroll: pre.scrollLeft,
+        gap: bounds.top + pre.clientTop + pre.clientHeight - row.getBoundingClientRect().bottom,
+        gutterGap: row.getBoundingClientRect().bottom - gutter.getBoundingClientRect().bottom,
+        rightClearance:
+          bounds.left + pre.clientLeft + pre.clientWidth - text.getBoundingClientRect().right,
+      };
+    });
+    expect(geometry.range > 0).toBe(overflows);
+    expect(geometry.scroll).toBe(geometry.range);
+    expect(Math.abs(geometry.gap)).toBeLessThan(1);
+    expect(geometry.gutterGap).toBeCloseTo(0);
+    expect(geometry.rightClearance).toBeGreaterThanOrEqual(0);
+  }
+
+  await page.keyboard.press('Escape');
+  await expect(finding).toBeHidden();
+  await page.setViewportSize({ width: 374, height: 900 });
+  await trigger.click();
+  await expect(lastRow).toHaveCSS('padding-bottom', '12px');
+});
+
 for (const width of [320, 375, 768, 1440]) {
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`browses mixed finding cards and native outputs at ${width}px in ${colorScheme}`, async ({

@@ -78,7 +78,11 @@ for (const width of [320, 1440]) {
             exact: true,
           });
           await expect(declaration).toHaveAttribute('data-code-lines', '');
-          await expect(declaration).toHaveCSS('padding-bottom', '12px');
+          await expect(declaration).toHaveCSS('padding-bottom', '0px');
+          await expect(declaration.locator('.code-source-line').last()).toHaveCSS(
+            'padding-bottom',
+            width === 320 ? '12px' : '0px',
+          );
           await expect(declaration.locator('code')).toHaveCSS('display', 'block');
           expect(
             await page.evaluate(
@@ -121,7 +125,7 @@ for (const width of [320, 1440]) {
             });
             expect(geometry.scrollLeft).toBe(scrollLimit);
             expect(geometry.leftClearance).toBeGreaterThanOrEqual(-1);
-            expect(geometry.rightClearance).toBeGreaterThanOrEqual(-1);
+            expect(geometry.rightClearance).toBeGreaterThanOrEqual(0);
           }
         }
         const evaluationOpener = dialog.getByRole('button', {
@@ -166,6 +170,8 @@ for (const width of [320, 1440]) {
 test('keeps finding dialogs usable after client navigation and browser history', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(withBase('/runtimes/', basePath));
   await page
     .locator('header')
@@ -175,6 +181,12 @@ test('keeps finding dialogs usable after client navigation and browser history',
   await trigger.click();
   const dialog = page.locator('#inspection-broken-finding-1');
   await expect(dialog).toBeVisible();
+  const declaration = dialog.getByRole('group', {
+    name: 'Declared in: moldea/moldea.yaml',
+    exact: true,
+  });
+  const lastLine = declaration.locator('.code-source-line').last();
+  await expect(lastLine).toHaveCSS('padding-bottom', '12px');
   await dialog
     .getByRole('button', { name: 'Close dialog', exact: true })
     .evaluate((button: HTMLButtonElement) => {
@@ -189,6 +201,7 @@ test('keeps finding dialogs usable after client navigation and browser history',
   await expect(dialog).toBeHidden();
   await trigger.click();
   await expect(dialog).toBeVisible();
+  await expect(lastLine).toHaveCSS('padding-bottom', '12px');
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
 });

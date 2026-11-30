@@ -267,7 +267,7 @@ describe('published website UI package', () => {
     const packResult = JSON.parse(output) as IPackDryRunResult;
     const packedPaths = packResult.files.map((file) => file.path);
 
-    expect(packResult).toMatchObject({ name: '@moldea.ai/website-ui', version: '6.0.1' });
+    expect(packResult).toMatchObject({ name: '@moldea.ai/website-ui', version: '6.0.2' });
     expect(readFileSync(path.join(projectDirectory, 'README.md'), 'utf8')).toContain(
       `pnpm add @moldea.ai/website-ui@${packResult.version}`,
     );
@@ -286,6 +286,7 @@ describe('published website UI package', () => {
     );
     expect(packedPaths).toContain('src/components/accordion/accordion.component.astro');
     expect(packedPaths).toContain('src/components/code-block/code-block.component.astro');
+    expect(packedPaths).toContain('src/components/code-overflow/code-overflow.component.astro');
     expect(packedPaths).toContain(
       'src/components/code-copy-controls/code-copy-controls.component.astro',
     );
@@ -651,6 +652,8 @@ describe('published website UI package', () => {
         '      <CodeBlock source={longProse} language="markdown" overflow="scroll" ariaLabel="Scrolling Markdown block" />',
         '      <CodeBlock source={longLiteral} language="typescript" variant="plain" copyable={false} ariaLabel="Compact scrolling source" />',
         '      <CodeBlock source={"Booking slots\\n" + longSourceLine} variant="plain" copyable={false} startingLineNumber={8} highlightedLines={[9]} ariaLabel="Numbered scrolling source" />',
+        '      <div data-numbered-fit-fixture><CodeBlock source={"Booking slots\\n  const policy = end-of-source;"} variant="plain" copyable={false} startingLineNumber={8} highlightedLines={[9]} ariaLabel="Numbered fit boundary" /></div>',
+        '      <CodeBlock source={longLiteral} variant="plain" overflow="wrap" copyable={false} ariaLabel="Compact wrapped source" />',
         '      <div class="prose-moldea" data-overflow-fences set:html={fenceHtml} />',
         '      <div class="prose-moldea" data-overflow-table set:html={tableHtml} />',
         '      <CodeDiff oldValue={longProse} newValue={longProse + "Ask for approval."} language="markdown" ariaLabel="Markdown diff" />',
@@ -1609,7 +1612,7 @@ describe('published website UI package', () => {
             for (const name of ['Compact scrolling source', 'Numbered scrolling source']) {
               const source = page.getByRole('group', { name, exact: true });
               expect(await source.evaluate((node) => getComputedStyle(node).paddingBottom)).toBe(
-                '12px',
+                name === 'Compact scrolling source' ? '4px' : '0px',
               );
               await source.focus();
               expect(await source.evaluate((node) => getComputedStyle(node).boxShadow)).not.toBe(
@@ -1657,8 +1660,8 @@ describe('published website UI package', () => {
               { mode: 'scroll', whiteSpace: 'pre', hasOverflow: true },
             ]);
             for (const [name, rowCount, bottomInset] of [
-              ['Changed edge spacing', 4, 12],
-              ['Unchanged edge spacing', 2, 12],
+              ['Changed edge spacing', 4, 4],
+              ['Unchanged edge spacing', 2, 4],
               ['Booking changes', 4, 4],
             ] as const) {
               const comparison = page.getByRole('region', { name, exact: true });
@@ -1778,6 +1781,90 @@ describe('published website UI package', () => {
             page.on('pageerror', (error) => pageErrors.push(error.message));
             await serveConsumer(context);
             await page.goto('https://ui-consumer.example/');
+            await page.evaluate(() => document.fonts.ready);
+            const compactSource = page.getByRole('group', {
+              name: 'Compact scrolling source',
+              exact: true,
+            });
+            await expect
+              .poll(() => compactSource.evaluate((pre) => getComputedStyle(pre).paddingBottom))
+              .toBe('12px');
+            await expectFinalTokenAtScrollEnd(compactSource, 'code');
+            const wrappedSource = page.getByRole('group', {
+              name: 'Compact wrapped source',
+              exact: true,
+            });
+            expect(
+              await wrappedSource.evaluate((pre) => ({
+                range: pre.scrollWidth - pre.clientWidth,
+                padding: getComputedStyle(pre).paddingBottom,
+              })),
+            ).toStrictEqual({ range: 0, padding: '4px' });
+
+            const shortSource = page.getByRole('group', {
+              name: 'Order status command',
+              exact: true,
+            });
+            expect(
+              await shortSource.evaluate((pre) => ({
+                range: pre.scrollWidth - pre.clientWidth,
+                padding: getComputedStyle(pre).paddingBottom,
+              })),
+            ).toStrictEqual({ range: 0, padding: '4px' });
+
+            const longDiff = page.getByRole('region', { name: 'Final token diff', exact: true });
+            await expect
+              .poll(() =>
+                longDiff
+                  .locator('[data-diff-line]:visible')
+                  .last()
+                  .evaluate((row) => getComputedStyle(row).paddingBottom),
+              )
+              .toBe('12px');
+            const shortDiff = page.getByRole('region', {
+              name: 'Changed edge spacing',
+              exact: true,
+            });
+            expect(
+              await shortDiff
+                .locator('[data-diff-line]:visible')
+                .last()
+                .evaluate((row) => getComputedStyle(row).paddingBottom),
+            ).toBe('4px');
+
+            if (width === 1440) {
+              const numbered = page.getByRole('group', {
+                name: 'Numbered fit boundary',
+                exact: true,
+              });
+              const lastRow = numbered.locator('[data-highlighted-line]');
+              const threshold = await lastRow.evaluate((row) => {
+                const range = document.createRange();
+                range.selectNodeContents(row);
+                return range.getBoundingClientRect().right - row.getBoundingClientRect().left;
+              });
+              const frame = page.locator('[data-numbered-fit-fixture]');
+              for (const overflows of [false, true, false, true]) {
+                const frameWidth = threshold + (overflows ? -1 : 1);
+                await frame.evaluate((element, size) => {
+                  element.style.inlineSize = `${size}px`;
+                }, frameWidth);
+                await expect
+                  .poll(() => lastRow.evaluate((row) => getComputedStyle(row).paddingBottom))
+                  .toBe(overflows ? '12px' : '4px');
+                expect(await numbered.evaluate((pre) => pre.scrollWidth > pre.clientWidth)).toBe(
+                  overflows,
+                );
+                const geometry = await lastRow.evaluate((row) => ({
+                  gutterEnd: row.querySelector('.code-line-number')!.getBoundingClientRect().bottom,
+                  rowEnd: row.getBoundingClientRect().bottom,
+                  rightInset: getComputedStyle(row).paddingInlineEnd,
+                }));
+                expect(geometry.gutterEnd).toBeCloseTo(geometry.rowEnd);
+                expect(geometry.rightInset).toBe(overflows ? '16px' : '0px');
+                if (overflows) await expectFinalTokenAtScrollEnd(numbered, 'code');
+              }
+            }
             await page.waitForSelector('[data-dialog-root][data-enhanced="true"]', {
               state: 'attached',
             });
@@ -2747,6 +2834,12 @@ describe('published website UI package', () => {
         });
         const page = await noScriptContext.newPage();
         await page.goto('https://ui-consumer.example/');
+        const source = page.getByRole('group', { name: 'Compact scrolling source', exact: true });
+        expect(await source.evaluate((pre) => getComputedStyle(pre).paddingBottom)).toBe('4px');
+        expect(await source.evaluate((pre) => getComputedStyle(pre).userSelect)).not.toBe('none');
+        await source.focus();
+        await source.press('ArrowRight');
+        await expect.poll(() => source.evaluate((pre) => pre.scrollLeft)).toBeGreaterThan(0);
         expect(await page.locator('#single-missing').isVisible()).toBe(true);
         expect(await page.locator('#single-missing-evaluation').isVisible()).toBe(true);
         expect(await page.locator('[data-runtime-grid] > li:visible').count()).toBe(35);

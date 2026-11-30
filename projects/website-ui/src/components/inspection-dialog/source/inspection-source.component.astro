@@ -44,7 +44,7 @@ const Icon = evidence.isMissing ? FileX : Ban;
           class:list={[
             evidence.startingLineNumber === undefined
               ? 'p-4'
-              : '[&_.code-line-number]:w-7 [&_.code-line-number]:border-r [&_.code-line-number]:border-border [&_.code-line-number]:bg-secondary/30 [&_.code-line-number]:pr-2 [&_.code-source-line]:pl-10 [&_[data-code-block]_pre]:text-sm [&_[data-code-block]_pre]:leading-normal [&_[data-code-block]_pre[data-code-overflow=wrap]]:pb-0',
+              : '[--website-ui-code-plain-inset:0px] [&_.code-line-number]:w-7 [&_.code-line-number]:border-r [&_.code-line-number]:border-border [&_.code-line-number]:bg-secondary/30 [&_.code-line-number]:pr-2 [&_.code-source-line]:pl-10 [&_[data-code-block]_pre]:text-sm [&_[data-code-block]_pre]:leading-normal',
           ]}
         >
           <CodeBlock
