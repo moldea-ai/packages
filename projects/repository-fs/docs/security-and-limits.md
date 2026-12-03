@@ -10,8 +10,6 @@ Filesystem names and content are untrusted. The reader validates closed option a
 
 ## Resource limits
 
-This reference describes `repository-fs` 3.0.0.
-
 | Limit                     |          Default | Meaning                                                       |
 | ------------------------- | ---------------: | ------------------------------------------------------------- |
 | `maxEntries`              |         `131072` | Distinct non-root entries observed during the reader lifetime |

@@ -134,7 +134,7 @@ The root repository `README.md` may contain synchronization guidance maintained 
 
 ## Git and local authoring state
 
-A committed Git tree is authoritative for Cloud indexing, REST distribution, history, and PR Assurance.
+A committed Git tree is authoritative for Cloud indexing, history, and PR Assurance. Planned REST instruction delivery uses exact Git revisions.
 
 During local development, the skill and `@moldea.ai/core` may inspect modified, staged, unstaged, renamed, deleted, or untracked working-tree files. Such files may represent valid work in progress before they are committed.
 
@@ -279,7 +279,7 @@ Agent IDs are unique within the project.
 
 Tool and skill IDs are unique within their owning agent. The same capability ID may be used by different agents.
 
-Changing an agent ID is a breaking change because the ID participates in paths, SDK and REST lookup, history, bindings, handoffs, findings, and other integrations.
+Changing an agent ID is a breaking change because the ID participates in paths, history, bindings, handoffs, findings, and other integrations. SDK and REST lookup by agent ID are planned.
 
 ## Manifest format
 

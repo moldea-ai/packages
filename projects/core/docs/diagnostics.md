@@ -54,7 +54,14 @@ The installation must have regular `SKILL.md`, `scripts/relevance-gate.mjs`, and
 
 ## Warning identity and acceptance
 
-Warnings carry `subject` (a canonical repository path), `qualifier` (a pattern or acceptance-entry pointer, otherwise `null`), and `acceptable`. The flag is true exactly for codes exported in `ACCEPTABLE_WARNING_CODES`. The list contains `MOLDEA_IMPACT_PATTERN_UNMATCHED`, `MOLDEA_INTEGRATION_BLOCK_MISSING`, `MOLDEA_INTEGRATION_SKILL_MISSING`, and `MOLDEA_INTEGRATION_BLOCK_STALE`.
+Warnings carry `subject` (a canonical repository path), `qualifier` (a pattern or acceptance-entry pointer, otherwise `null`), and `acceptable`. The flag is true exactly for codes exported in `ACCEPTABLE_WARNING_CODES`. The list contains the following codes.
+
+- `MOLDEA_IMPACT_PATTERN_UNMATCHED`
+- `MOLDEA_INTEGRATION_BLOCK_MISSING`
+- `MOLDEA_INTEGRATION_SKILL_MISSING`
+- `MOLDEA_INTEGRATION_BLOCK_STALE`
+- `MOLDEA_INTEGRATION_LINK_UNRESOLVED`
+- `MOLDEA_INTEGRATION_CLAUDE_IMPORT_MISSING`
 
 `MOLDEA_IMPACT_PATTERN_UNMATCHED`: The impact pattern matches no files. This `references` warning identifies an owner and a pattern. Its subject is the owning context or decision path, or the owning agent's canonical instruction path for agent, tool, and skill impacts. Patterns can intentionally cover future files. They are checked after required validation, sharing one traversal per fixed directory prefix and stopping when every pattern has found a regular file. A Core or reader resource refusal suppresses this optional pass's findings and marks it incomplete. Cancellation and source failures still propagate.
 
@@ -65,7 +72,7 @@ acceptedWarnings:
   - code: MOLDEA_IMPACT_PATTERN_UNMATCHED
     subject: /moldea/project.md
     qualifier: /future/**
-    reason: This directory is reserved for the next release.
+    reason: This directory is reserved for billing implementation.
 ```
 
 Entries match `code`, `subject`, and `qualifier` exactly. Omitted and `null` qualifiers mean the same identity. Each reason must contain non-whitespace text and at most 256 Unicode scalar values. Unknown fields, unsupported codes, malformed entries, missing reasons, and duplicate identities produce `MOLDEA_MANIFEST_VALUE_INVALID` with `entry`, `field`, and `reason` details. `maxAcceptedWarnings` defaults to 256 entries; exceeding that operation limit raises `RESOURCE_LIMIT_EXCEEDED`.

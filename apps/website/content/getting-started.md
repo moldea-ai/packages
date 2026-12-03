@@ -23,9 +23,9 @@ The packages documented here are the underlying tools. Installing a package alon
 
 Explore [`moldea Cloud`](https://moldea.ai) for pull-request review against the project's Git-owned context. It uses the same foundation as the Agent Skill, with the repository as the source of truth.
 
-[PR Assurance](https://moldea.ai/pr-assurance) is being built to review pull requests against project rules and decisions, with findings connected to the relevant evidence.
+[PR Assurance](https://moldea.ai/pr-assurance) validates pull requests and publishes a Commit Status on the exact pull-request head. Optional semantic analysis uses Platform Credits to compare changes against project context and agent instructions.
 
-Cloud review is in development. The Agent Skill, CLI, and packages can be used locally without it.
+The Agent Skill, CLI, and packages also work locally without a Cloud account.
 
 ## Check an adopted repository locally
 

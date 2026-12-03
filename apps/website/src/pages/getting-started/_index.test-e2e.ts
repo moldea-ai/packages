@@ -415,7 +415,10 @@ test('connects homepage, desktop navigation, and footer to the guide', async ({ 
   await expect(cloud).toHaveAttribute('href', 'https://moldea.ai');
   await expect(cloud).toHaveAttribute('target', '_blank');
   await expect(cloud).toHaveAttribute('rel', 'noopener noreferrer');
-  await expect(content).toContainText('Cloud review is in development.');
+  await expect(content.locator('#cloud')).toContainText(
+    'The Skill and packages also work locally without a Cloud account.',
+  );
+  await expect(content).toContainText('PR Assurance checks the exact pull-request head.');
   await expect(
     content
       .locator('#adoption-guide')

@@ -23,8 +23,6 @@ export const readManifestPage = async (reader: IRepositoryReader): Promise<Uint8
 
 ## Operations
 
-This reference describes `repository` 3.0.0.
-
 - `getEntry(path, options?)` performs exact content-free lookup and returns `null` when absent.
 - `listEntriesPage(options)` returns at most `maxEntries` deterministic descendants, optionally below `prefix`.
 - `readFilePage(path, options)` returns at most `maxBytes` from an explicit byte `offset`.

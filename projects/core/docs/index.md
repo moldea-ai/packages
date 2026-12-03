@@ -21,7 +21,7 @@ Core implements Repository Format version `1`. The [Repository Format specificat
 - all-or-nothing manifest and decision parsing
 - cheap content-free changed-path relationship matching
 - content-free project validation summaries, diagnostics, and coverage
-- bounded content-free agent-assignment, asset-metadata, diagnostic, coverage, or combined pages
+- bounded content-free metadata pages with canonical agent identity and asset metadata records, plus diagnostic, coverage, and combined pages
 - explicit canonical content pages by path and byte range
 - bounded coding-agent integration checks, including instruction links followed inside the repository and an optional instruction reader, and explicit warning acceptance
 - bounded repository reads, syntax analysis, and coverage

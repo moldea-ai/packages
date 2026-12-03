@@ -4,10 +4,10 @@ Shared Astro foundations for `moldea` public websites.
 
 The package owns the reusable design tokens, global website primitives, interaction states, base-path and theme utilities, and small accessible Astro components used by the package and skill websites. Each website continues to own its page composition, navigation copy, content generation, SEO identity, public assets, site URL, and theme storage key.
 
-## Install after release
+## Install
 
 ```bash
-pnpm add @moldea.ai/website-ui@6.0.2
+pnpm add @moldea.ai/website-ui@6.0.3
 ```
 
 The package currently supports Astro `7.2.8` and Tailwind CSS `4.3.3` exactly. Import the shared stylesheet once from the website's global stylesheet:
@@ -282,7 +282,7 @@ For hand-authored complete product names and technical tokens, use `<code class=
 
 `CodeText` (`@moldea.ai/website-ui/code-text`) renders a `code` element from its `value` prop and accepts the element's other attributes. Its text wraps only after `/`, `_`, `.` or `-` between other characters. A value with none of those breaks and no whitespace, such as a SHA-256 digest or a run ID, stays on one line and truncates with an ellipsis at the available width. Its full text stays in the DOM, so selection, copying, find-in-page and screen readers get the whole value, and the element carries a `title` with the value unless the caller passes its own. Layout utilities such as `block` still apply.
 
-The compiled `markdown` entry renders sanitized documents and fragments with stable headings, syntax highlighting, safe external links, base-aware internal links, keyboard-scrollable tables, and inline code that wraps only after `/`, `_`, `.` or `-`; code blocks keep their exact source. Unsupported syntax languages render as plain text with their source preserved, including in `renderCodeBlock`. Raw HTML is disabled. The replay component nests recorded headings below the trial heading without changing their text. It accepts only the normalized contracts from `evaluation-replay-model`, including one initial trial and up to three ordered confirmation trials; semantic and qualification evidence conversion remains application-owned.
+The compiled `markdown` entry renders sanitized documents and fragments with stable headings, syntax highlighting, safe external links, base-aware internal links, keyboard-scrollable tables, and inline code that wraps only after `/`, `_`, `.` or `-`; code blocks keep their exact source. Unsupported syntax languages render as plain text with their source preserved, including in `renderCodeBlock`. Raw HTML is disabled. The replay component nests recorded headings below the trial heading without changing their text. It accepts only the normalized contracts from `evaluation-replay-model`, including one initial trial and up to three ordered confirmation trials; semantic evidence conversion remains application-owned.
 
 ### Code and text wrapping
 

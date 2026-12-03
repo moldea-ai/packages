@@ -1,6 +1,6 @@
 # packages
 
-This repository develops the open-source `moldea` packages, private shared implementations, conformance fixtures and the packages website. The separate [`platform`](https://github.com/moldea-ai/platform) repository owns hosted applications, APIs, and infrastructure.
+This repository develops the open-source `moldea` packages, conformance fixtures and the packages website. The separate [`platform`](https://github.com/moldea-ai/platform) repository owns hosted applications, APIs, and infrastructure.
 
 The format reference documents the structure checked by Core. Its current catalog contains 79 diagnostic codes. See [Core diagnostics](projects/core/docs/diagnostics.md).
 
@@ -20,7 +20,7 @@ The format reference documents the structure checked by Core. Its current catalo
 | Path                                 | Responsibility                                       |
 | ------------------------------------ | ---------------------------------------------------- |
 | [`projects/`](projects/)             | Public package projects and their own documentation  |
-| [`packages/`](packages/)             | Private shared implementation packages               |
+| [`packages/`](packages/)             | Reserved for private shared implementations          |
 | [`apps/`](apps/)                     | Private applications, including the packages website |
 | [`specifications/`](specifications/) | Public cross-package contracts                       |
 
