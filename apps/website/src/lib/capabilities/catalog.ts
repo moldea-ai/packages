@@ -75,7 +75,10 @@ export const CAPABILITY_GROUPS: ICapabilityGroup[] = [
       'binding-commonjs',
       'warning-accepted',
     ],
-    reference: { route: '/runtimes/', label: 'Find SDK guidance' },
+    reference: {
+      route: '/repository-format/#repository-references-and-bindings',
+      label: 'Repository references and bindings',
+    },
   },
   {
     id: 'repository-access',

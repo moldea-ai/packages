@@ -14,7 +14,7 @@ The repository format follows one central rule:
 
 **Derive what can be derived from the repository. Declare only the project semantics and relationships that cannot be determined reliably.**
 
-The format does not define Cloud environment mappings, billing, GitHub permissions, REST routes, Assurance model prompts, SDK compatibility, or other hosted-platform configuration. Those are governed by the main project specification and their dedicated companion specifications.
+The format does not define Cloud environment mappings, billing, GitHub permissions, REST routes, Assurance model prompts, or other hosted-platform configuration. Those are governed by the main project specification and their dedicated companion specifications.
 
 ## Core principles
 
@@ -134,7 +134,7 @@ The root repository `README.md` may contain synchronization guidance maintained 
 
 ## Git and local authoring state
 
-A committed Git tree is authoritative for Cloud indexing, REST distribution, history, and PR Assurance.
+A committed Git tree is authoritative for Cloud indexing, history, and PR Assurance. Planned REST instruction delivery uses exact Git revisions.
 
 During local development, the skill and `@moldea.ai/core` may inspect modified, staged, unstaged, renamed, deleted, or untracked working-tree files. Such files may represent valid work in progress before they are committed.
 
@@ -279,7 +279,7 @@ Agent IDs are unique within the project.
 
 Tool and skill IDs are unique within their owning agent. The same capability ID may be used by different agents.
 
-Changing an agent ID is a breaking change because the ID participates in paths, SDK and REST lookup, history, bindings, handoffs, findings, and other integrations.
+Changing an agent ID is a breaking change because the ID participates in paths, history, bindings, handoffs, findings, and other integrations. SDK and REST lookup by agent ID are planned.
 
 ## Manifest format
 
@@ -1086,7 +1086,7 @@ Structural validation errors include, at minimum:
 - missing or stale committed mirrors
 - unrecognized canonical files under `/moldea/**`
 
-Core also checks declared runtime export names under the conservative syntax-only rules above. Runtime execution, SDK compatibility, provider limits, instruction loading, capability registration, schemas, and handoffs require semantic inspection and real application tests.
+Core also checks declared runtime export names under the conservative syntax-only rules above. Runtime execution, provider limits, instruction loading, capability registration, schemas, and handoffs require semantic inspection and real application tests.
 
 Validation returns explicit, actionable issues. It never silently falls back to another path, previous manifest state, previous instruction, or inferred substitute.
 

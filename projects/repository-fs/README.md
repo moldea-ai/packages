@@ -48,7 +48,7 @@ void page;
 
 Exact-path construction verifies only selected paths and required parents. Directory traversal is deferred to `listEntriesPage`, and regular-file bytes are read only through `readFilePage`.
 
-Version `2.0.3` groups exact selections by parent. One bounded scan proves the selected names for a parent, retaining only those names and the parent identity. Later accesses reuse that proof only while the identity remains unchanged. Recursive listing reuses the names already held by its current traversal frames instead of rescanning a parent for each child. This bounds retained names by the selection or active frames; it adds no repository-wide directory cache.
+The reader groups exact selections by parent. One bounded scan proves the selected names for a parent, retaining only those names and the parent identity. Later accesses reuse that proof only while the identity remains unchanged. Recursive listing reuses the names already held by its current traversal frames instead of rescanning a parent for each child. This bounds retained names by the selection or active frames; it adds no repository-wide directory cache.
 
 Exact-name lookups skip sibling entries whose names cannot be decoded or validated. Those entries still count against `maxDirectoryEntries`; full directory listings reject them.
 
@@ -85,7 +85,7 @@ void resolution;
 
 Configured limits are positive safe integers. Requests above a configured limit fail with `RESOURCE_LIMIT_EXCEEDED`; they are never silently truncated. These defaults support large repositories while bounding a single directory, operation, page, queue, and retained cache independently. The cache also retains at most 4,096 nonempty pages, so very small or empty range requests cannot grow its metadata without a separate bound.
 
-The release-5 resource corpus exercises the reader through the real CLI against small, medium, 1,024-file, large-Unicode, binary, broad-relationship, and diagnostic-heavy repositories. The unchanged defaults preserve substantial cumulative headroom for ordinary workloads. Boundary tests independently prove explicit failure for every dimension, so the table describes machine-safety limits rather than a repository-size recommendation.
+The limits bound reader operations and retained state. They do not prescribe a repository size.
 
 ## Selection, cursors, and coherence
 

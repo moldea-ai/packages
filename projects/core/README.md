@@ -4,7 +4,7 @@
 
 Source-neutral, deterministic, content-safe interpretation of the `moldea` repository format.
 
-Version 12 accepts caller-supplied text and `@moldea.ai/repository` version 4 readers. The main, format, and scope entry points are environment-neutral. Repository access belongs to the caller-supplied reader. Project validation returns content-free summaries, diagnostics, binding coverage, agent assignments, and metadata. Canonical document bodies are available only through an explicit path-scoped byte-range operation.
+Version 12 accepts caller-supplied text and `@moldea.ai/repository` version 4 readers. The main, format, and scope entry points are environment-neutral. Repository access belongs to the caller-supplied reader. Project validation returns content-free summaries, diagnostics, and binding coverage. The inspection metadata view contains agent identity records and canonical asset metadata. Canonical document bodies are available only through an explicit path-scoped byte-range operation.
 
 ## Install
 

@@ -17,7 +17,7 @@ for (const width of [320, 375, 1440]) {
     }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-      for (const path of ['/', '/packages/', '/getting-started/', '/runtimes/', '/capabilities/']) {
+      for (const path of ['/', '/packages/', '/getting-started/', '/capabilities/']) {
         let releaseScripts!: () => void;
         const scriptsReady = new Promise<void>((resolve) => {
           releaseScripts = resolve;

@@ -3,11 +3,9 @@ import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMainModule } from 'jg-process';
 import { parseSearchDocuments } from '@moldea.ai/website-ui/search';
-import { RUNTIME_CATALOG } from '@moldea.ai/website-ui/runtime-catalog';
 import { DEFAULT_BASE_PATH, normalizeBasePath } from '@moldea.ai/website-ui/site';
 
 import { loadWebsiteModel } from '../src/lib/generation/generation.ts';
-import { RETIRED_RUNTIME_ROUTES } from '../src/lib/redirects/index.ts';
 import { DEFAULT_SITE_URL, SITE_NAME } from '../src/lib/site/constants.ts';
 import { verifySeoArtifacts } from './seo-verification/index.ts';
 import { verifyCapabilityArtifacts } from './capability-verification/index.ts';
@@ -260,39 +258,12 @@ export const verifyProductionBuild = (
     throw new Error('The static artifact contains private generation output.');
   }
 
-  // redirects are handoff artifacts, excluded from content SEO and sitemap equality
-  const redirectPaths = new Set(
-    RETIRED_RUNTIME_ROUTES.map((route) => routeToArtifactPath(distDirectory, route)),
-  );
-  const runtimesPath = `${basePath}runtimes/`;
-  const runtimesUrl = new URL(runtimesPath, siteUrl).href;
-  for (const redirectPath of redirectPaths) {
-    if (!existsSync(redirectPath))
-      throw new Error(
-        `Retired route has no redirect artifact: ${relative(distDirectory, redirectPath)}.`,
-      );
-    const redirectHtml = readFileSync(redirectPath, 'utf8');
-    const refreshTags = [...redirectHtml.matchAll(/<meta\b[^>]*http-equiv="refresh"[^>]*>/giu)];
-    if (
-      refreshTags.length !== 1 ||
-      refreshTags[0][0] !== `<meta http-equiv="refresh" content="0;url=${runtimesPath}">` ||
-      !redirectHtml.includes('<meta name="robots" content="noindex">') ||
-      !redirectHtml.includes(`<link rel="canonical" href="${runtimesUrl}">`) ||
-      !redirectHtml.includes(`<a href="${runtimesPath}">`)
-    )
-      throw new Error(
-        `Retired route must immediately redirect to the canonical runtimes directory: ${relative(distDirectory, redirectPath)}.`,
-      );
-  }
-
   verifySeoArtifacts({
     homePageUrl: new URL(basePath, siteUrl).href,
-    htmlArtifacts: htmlPaths
-      .filter((path) => !redirectPaths.has(path))
-      .map((path) => ({
-        source: readFileSync(path, 'utf8'),
-        url: getDeployedPageUrl(distDirectory, path, basePath, siteUrl).href,
-      })),
+    htmlArtifacts: htmlPaths.map((path) => ({
+      source: readFileSync(path, 'utf8'),
+      url: getDeployedPageUrl(distDirectory, path, basePath, siteUrl).href,
+    })),
     sitemapSources: files
       .filter((path) => /^sitemap-(?!index).+\.xml$/u.test(relative(distDirectory, path)))
       .map((path) => readFileSync(path, 'utf8')),
@@ -442,21 +413,6 @@ export const verifyProductionBuild = (
       throw new Error(`The production search index omits ${packageModel.name}.`);
     }
   }
-
-  for (const runtime of RUNTIME_CATALOG) {
-    if (!llmsText.includes(`[${runtime.displayName}](${runtimesUrl}#${runtime.id})`))
-      throw new Error(`llms.txt omits SDK entry ${runtime.id}.`);
-    if (!searchDocuments.some(({ url }) => url === `${runtimesPath}#${runtime.id}`))
-      throw new Error(`Search omits SDK entry ${runtime.id}.`);
-  }
-  if (
-    searchDocuments.some(({ url }) =>
-      RETIRED_RUNTIME_ROUTES.some(
-        (route) => new URL(url, siteUrl).pathname === `${basePath}${route.slice(1)}`,
-      ),
-    )
-  )
-    throw new Error('Search retains a retired runtime route.');
 };
 
 if (isMainModule(import.meta.url)) {

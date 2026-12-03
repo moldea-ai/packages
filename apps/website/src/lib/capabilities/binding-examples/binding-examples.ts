@@ -50,7 +50,7 @@ const DEFINITIONS: {
   {
     id: 'binding-javascript',
     title: 'JavaScript ESM uses the same export check',
-    description: 'An explicit JavaScript ESM export can be checked without identifying its SDK.',
+    description: 'Core checks declared JavaScript ESM exports by their syntax.',
     path: '/src/returns.js',
     source: 'export const canReturn = () => true;\n',
     exportCheck: 'passed',
@@ -298,7 +298,7 @@ export const createBindingExamples = async (): Promise<ICapabilityCase[]> => {
       title: definition.title,
       description: definition.description,
       limitation:
-        'These checks establish file existence and export syntax. They do not establish runtime wiring, SDK compatibility, or application behavior.',
+        'These checks establish file existence and export syntax. Use application tests to verify runtime wiring and behavior.',
       packageName: '@moldea.ai/core',
       operation: 'validateProject',
       sourcePaths: [

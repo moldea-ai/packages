@@ -42,7 +42,7 @@ export const validate = async (repository: IRepositoryReader) => {
 
 The result contains source identity, validity, format version, summary counts and digests, diagnostics, binding coverage, and `coverageCounts`. Core internally composes canonical discovery, project and context validation, decision graphs, registered-agent assets, mirrors, references, relationships, syntax-only export inventories, and coding-agent integration checks through one budget-aware reader session.
 
-Coverage reports the actual file and export checks performed. It does not establish runtime wiring or SDK compatibility. Validity means zero errors; business readiness remains a separate decision. Explicit manifest acceptances retain warning findings and reasons, count them as `acceptedWarnings`, and exclude them from unaccepted `warnings`. See [diagnostics](/packages/core/diagnostics/).
+Coverage reports the actual file and export checks performed. Use application tests to verify runtime wiring. Validity means zero errors; business readiness remains a separate decision. Explicit manifest acceptances retain warning findings and reasons, count them as `acceptedWarnings`, and exclude them from unaccepted `warnings`. See [diagnostics](/packages/core/diagnostics/).
 
 Structural repository errors and proven missing runtime exports return error diagnostics. A declared source too large for a bounded syntax check produces `not-checked` coverage with reason `resource-limit` without reading that source. Reader access failures, inconsistent entry and source sizes, snapshot drift, cancellation, resource exhaustion outside this optional check, and invalid operation input reject the complete operation with typed exceptions. No partial coverage is returned.
 
@@ -105,16 +105,16 @@ Callers can supply validated Core limits. These are accounting controls, not a s
 
 `createProjectInspection` validates the supplied snapshot once and prepares one immutable content-free record set with these views:
 
-- `metadata`: one canonical agent identity per agent plus canonical asset paths, kinds, sizes, digests, and agent or decision identity
+- `metadata`: one agent identity record per canonical agent plus canonical asset paths, kinds, sizes, digests, and agent or decision identity
 - `diagnostics`: Core diagnostics with severity, group, and warning acceptance metadata
 - `coverage`: file and syntax-only export check records
-- `all`: every assignment, metadata, diagnostic, and coverage item in deterministic order
+- `all`: every agent identity, asset metadata, diagnostic, and coverage record in deterministic order
 
 In validation and paged inspection, a binding with `exportCheck: 'passed'` has an `exportLineRange` with one-based, inclusive `startLine` and `endLine` coordinates in the bound file. Core counts physical lines delimited by LF, CRLF, or CR. A local alias uses its unique top-level runtime declaration when identifiable, including a function's implementation for an overloaded function. External re-exports and ambiguous aliases use their authored export statement. A default export assignment such as `export default run` uses the assignment, while `export { run as default }` uses the uniquely identified local declaration when available. A variable declaration uses its containing statement. Ranges include decorators and exclude leading JSDoc. Failed or inconclusive checks omit the field.
 
-Each `agent` item contains the canonical `agentId`. It does not contain a path, body, digest, relationship, execution result, or runtime-publication claim. The aggregate `agents` count describes the complete canonical agent collection, while `metadata` continues to count asset-metadata items only. Page totals include every record in the selected view.
+Each `agent` identity record in the metadata view contains the canonical `agentId`. It does not contain a path, body, digest, relationship, execution result, or runtime-publication claim. The aggregate `agents` count describes the complete canonical agent collection, while `metadata` continues to count asset-metadata items only. Page totals include every record in the selected view.
 
-The returned inspection exposes synchronous `readPage({ view, maxItems, cursor? })` calls. Those page reads perform no repository access, validation, source analysis, sorting, or digesting. Cursors bind progress to the inspection digest and selected view, so a cursor cannot resume another project state or output shape. Agent assignments participate in that digest, which invalidates continuation when a declared runtime changes.
+The returned inspection exposes synchronous `readPage({ view, maxItems, cursor? })` calls. Those page reads perform no repository access, validation, source analysis, sorting, or digesting. Cursors bind progress to the inspection digest and selected view, so a cursor cannot resume another project state or output shape. Agent identity records contribute to the digest, which invalidates continuation when the agent set changes.
 
 Every inspection and page carries aggregate `coverageCounts`: `bindings`, `exportsPassed`, `exportsFailed`, and `exportsNotChecked`. The counts participate in prepared-memory accounting and the `core7-prepared-inspection` identity. Current cursors use the `core7` domain; cursors from another inspection generation are rejected.
 

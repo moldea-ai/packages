@@ -336,7 +336,7 @@ const assuranceIllustration = {
             same Git-owned knowledge used during development.
           </p>
           <p class="mt-4 text-sm leading-7 text-muted-foreground">
-            Cloud review is in development. The Skill and packages work locally without it.
+            The Skill and packages also work locally without a Cloud account.
           </p>
           <ActionLink
             class="mt-6"
@@ -394,12 +394,12 @@ const assuranceIllustration = {
             Catch a change that breaks project intent.
           </h2>
           <p class="mt-5 leading-8 text-muted-foreground">
-            Review changes against project rules. Here, a new instruction lets support approve
-            refunds, exceeding its authority.
+            Review changes against project rules. In this example, a support instruction grants
+            refund approval beyond its authority.
           </p>
           <p class="mt-4 text-sm leading-7 text-muted-foreground">
-            PR Assurance is in development. This illustrates semantic review, beyond structural
-            checks.
+            PR Assurance checks the exact pull-request head. This example uses optional,
+            credit-based semantic analysis to compare the change with the refund policy.
           </p>
           <ActionLink
             class="mt-6"
@@ -479,7 +479,7 @@ const assuranceIllustration = {
     </div>
 
     <nav
-      class="mt-section-gap grid gap-6 border-t pt-8 sm:grid-cols-2"
+      class="mt-section-gap border-t pt-8"
       aria-label="Continue with the repository model"
     >
       <div>
@@ -488,28 +488,13 @@ const assuranceIllustration = {
         >
           Start with <code class="inline-code">moldea.yaml</code> and <code class="inline-code"
             >project.md</code
-          >. Add context, decisions, and agents as needed.
+          >. Add context, decisions, and agents as needed. Core checks declared files and explicit
+          JavaScript and TypeScript ESM exports.
         </p><ActionLink
           class="mt-3"
           href={withBase('/repository-format/', import.meta.env.BASE_URL)}
           variant="link"
           >Repository Format specification<ArrowRight
-            class="size-4"
-            aria-hidden="true"
-          /></ActionLink
-        >
-      </div>
-      <div>
-        <h2 class="text-lg font-semibold">Find guidance for your SDK</h2><p
-          class="mt-3 text-sm leading-7 text-muted-foreground"
-        >
-          Consult your installed SDK’s documentation and types when connecting the instruction to
-          application code.
-        </p><ActionLink
-          class="mt-3"
-          href={withBase('/runtimes/', import.meta.env.BASE_URL)}
-          variant="link"
-          >SDK guidance<ArrowRight
             class="size-4"
             aria-hidden="true"
           /></ActionLink

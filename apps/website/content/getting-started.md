@@ -23,9 +23,9 @@ The packages documented here are the underlying tools. Installing a package alon
 
 Explore [`moldea Cloud`](https://moldea.ai) for pull-request review against the project's Git-owned context. It uses the same foundation as the Agent Skill, with the repository as the source of truth.
 
-[PR Assurance](https://moldea.ai/pr-assurance) is being built to review pull requests against project rules and decisions, with findings connected to the relevant evidence.
+[PR Assurance](https://moldea.ai/pr-assurance) validates pull requests and publishes a Commit Status on the exact pull-request head. Optional semantic analysis uses Platform Credits to compare changes against project context and agent instructions.
 
-Cloud review is in development. The Agent Skill, CLI, and packages can be used locally without it.
+The Agent Skill, CLI, and packages also work locally without a Cloud account.
 
 ## Check an adopted repository locally
 
@@ -41,14 +41,8 @@ Use [Core](/packages/core/) when you need structural checks and inspection insid
 
 These are read-only building blocks. Your application owns content acquisition and any workflow that acts on the results.
 
-## Find your SDK
-
-Browse [SDK guidance](/runtimes/) and consult your SDK’s official documentation and installed types when connecting application behavior.
-
-Core checks declared file existence and explicit TypeScript and JavaScript ESM exports. Coverage records state which checks ran and which could not run. They do not establish runtime wiring or SDK compatibility.
-
 ## Understand the repository files
 
 The [Repository Format specification](/repository-format/) defines the contract. Every adopted repository has `/moldea/moldea.yaml` and `/moldea/project.md`. Additional context, decision records, and agent instructions are optional, according to the needs of the project.
 
-These open-source packages provide structural checks and declared binding coverage. They are not semantic assurance, hosted Cloud services, or a future client SDK.
+Core checks declared files and explicit JavaScript and TypeScript ESM exports. Coverage records show which checks ran and which could not run.
