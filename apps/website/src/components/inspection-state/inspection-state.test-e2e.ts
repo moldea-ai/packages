@@ -172,7 +172,7 @@ test('keeps finding dialogs usable after client navigation and browser history',
 }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto(withBase('/runtimes/', basePath));
+  await page.goto(withBase('/repository-format/', basePath));
   await page
     .locator('header')
     .getByRole('link', { name: 'moldea packages home', exact: true })
@@ -195,7 +195,9 @@ test('keeps finding dialogs usable after client navigation and browser history',
       for (const animation of element.getAnimations()) animation.pause();
     });
   await page.goBack();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('SDKs moldea works with');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'Repository Format specification',
+  );
   await expect(page.locator('html')).not.toHaveCSS('overflow', 'hidden');
   await page.goForward();
   await expect(dialog).toBeHidden();

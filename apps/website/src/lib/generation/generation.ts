@@ -12,9 +12,6 @@ import {
   type ILlmsTextLink,
 } from 'jg-site';
 
-import { RUNTIME_CATALOG } from '@moldea.ai/website-ui/runtime-catalog';
-
-import { RETIRED_RUNTIME_ROUTES } from '../redirects/index.ts';
 import { generateApiReference } from './api-reference.ts';
 import type {
   IPackageDocument,
@@ -236,7 +233,6 @@ export const createRouteManifest = (
   for (const route of [
     '/',
     '/404.html',
-    '/runtimes/',
     '/capabilities/',
     '/llms.txt',
     '/packages/',
@@ -254,8 +250,6 @@ export const createRouteManifest = (
     for (const document of packageModel.documents) addRoute(document.route);
     if (packageModel.api.length > 0) addRoute(`${packageModel.route}api/`);
   }
-
-  for (const route of RETIRED_RUNTIME_ROUTES) addRoute(route);
 
   return [...routes].sort();
 };
@@ -337,22 +331,6 @@ export const createSearchRecords = (
     searchText: normalizeSearchText([gettingStarted.title, gettingStarted.markdown].join(' ')),
     title: gettingStarted.title,
   });
-
-  recordsByRoute.set('/runtimes/', {
-    route: '/runtimes/',
-    title: 'SDK guidance',
-    description: 'SDKs moldea works with, official documentation, and binding guidance.',
-    searchText: 'SDKs agent libraries frameworks documentation app bindings',
-  });
-  for (const runtime of RUNTIME_CATALOG) {
-    const route = `/runtimes/#${runtime.id}`;
-    recordsByRoute.set(route, {
-      route,
-      title: runtime.displayName,
-      description: 'Official documentation for this SDK or framework.',
-      searchText: `${runtime.displayName} ${runtime.packageName ?? ''} SDK guidance`,
-    });
-  }
 
   recordsByRoute.set('/capabilities/', {
     route: '/capabilities/',
@@ -466,21 +444,6 @@ export const createLlmsText = (
           .join('\n'),
       },
       {
-        heading: 'SDK guidance',
-        body: [
-          'Find the SDK your application uses and follow its official documentation.',
-          'The coding agent reads the installed SDK type definitions and reviews how the application uses its declarations.',
-          '',
-          ...RUNTIME_CATALOG.map((runtime) =>
-            toLlmsLinkItem({
-              title: runtime.displayName,
-              url: `/runtimes/#${runtime.id}`,
-              ...(runtime.packageName === undefined ? {} : { description: runtime.packageName }),
-            }),
-          ),
-        ].join('\n'),
-      },
-      {
         heading: 'Canonical references',
         links: [
           {
@@ -488,7 +451,6 @@ export const createLlmsText = (
             url: specification.route,
             description: `Official version ${specification.formatVersion} repository contract.`,
           },
-          { title: 'SDK guidance', url: '/runtimes/' },
           { title: 'Source repository', url: REPOSITORY_URL },
         ],
       },

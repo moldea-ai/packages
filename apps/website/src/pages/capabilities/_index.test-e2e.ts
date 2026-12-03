@@ -20,6 +20,21 @@ const sourceExamples = catalog.cases.filter(
     id.startsWith('policy-reference-') || id === 'cli-canonical-content' || id === 'agent-identity',
 );
 
+test('links binding coverage to the Repository Format contract', async ({ page }) => {
+  await page.goto(route);
+  const reference = sectionFor(page, 'binding-coverage').getByRole('link', {
+    name: 'Repository references and bindings',
+    exact: true,
+  });
+  const destination = withBase('/repository-format/#repository-references-and-bindings', basePath);
+  await expect(reference).toHaveAttribute('href', destination);
+  await reference.click();
+  await expect(page).toHaveURL(destination);
+  await expect(
+    page.getByRole('heading', { name: 'Repository references and bindings', exact: true }),
+  ).toBeVisible();
+});
+
 for (const width of [320, 1440]) {
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`keeps capability cards stable at first paint at ${width}px in ${colorScheme}`, async ({

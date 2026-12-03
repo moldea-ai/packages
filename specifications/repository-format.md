@@ -14,7 +14,7 @@ The repository format follows one central rule:
 
 **Derive what can be derived from the repository. Declare only the project semantics and relationships that cannot be determined reliably.**
 
-The format does not define Cloud environment mappings, billing, GitHub permissions, REST routes, Assurance model prompts, SDK compatibility, or other hosted-platform configuration. Those are governed by the main project specification and their dedicated companion specifications.
+The format does not define Cloud environment mappings, billing, GitHub permissions, REST routes, Assurance model prompts, or other hosted-platform configuration. Those are governed by the main project specification and their dedicated companion specifications.
 
 ## Core principles
 
@@ -1086,7 +1086,7 @@ Structural validation errors include, at minimum:
 - missing or stale committed mirrors
 - unrecognized canonical files under `/moldea/**`
 
-Core also checks declared runtime export names under the conservative syntax-only rules above. Runtime execution, SDK compatibility, provider limits, instruction loading, capability registration, schemas, and handoffs require semantic inspection and real application tests.
+Core also checks declared runtime export names under the conservative syntax-only rules above. Runtime execution, provider limits, instruction loading, capability registration, schemas, and handoffs require semantic inspection and real application tests.
 
 Validation returns explicit, actionable issues. It never silently falls back to another path, previous manifest state, previous instruction, or inferred substitute.
 

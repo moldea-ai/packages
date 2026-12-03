@@ -236,17 +236,12 @@ for (const width of [320, 1440]) {
     test(`matches platform interaction roles at ${width}px in ${theme}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-      await page.goto(toPublicPath('/runtimes/'));
-      const loadMore = page.getByRole('button', { name: 'Load more SDKs' });
-      while (await loadMore.isVisible()) await loadMore.click();
-      const target = page.getByRole('link', {
-        name: 'OpenAI openai (opens in a new tab)',
-        exact: true,
-      });
-      const textLink = page.getByRole('link', {
-        name: 'Read the binding contract',
-        exact: true,
-      });
+      await page.goto(toPublicPath('/packages/core/'));
+      const textLink = page
+        .getByRole('main')
+        .getByRole('paragraph')
+        .filter({ hasText: 'Use the generated' })
+        .getByRole('link', { name: 'API reference', exact: true });
       const footerLink = page
         .getByRole('contentinfo')
         .getByRole('link', { name: 'Get started', exact: true });
@@ -279,7 +274,7 @@ for (const width of [320, 1440]) {
       const foreground = await page
         .locator('body')
         .evaluate((body) => getComputedStyle(body).color);
-      for (const link of [target, textLink, footerLink]) {
+      for (const link of [textLink, footerLink]) {
         await page.mouse.move(0, 0);
         const restingBackground = await link.evaluate(
           (element) => getComputedStyle(element).backgroundColor,
@@ -287,22 +282,11 @@ for (const width of [320, 1440]) {
         await link.hover();
         await expect(link).toHaveCSS('opacity', link === textLink ? '0.7' : '1');
         if (link === textLink) await expect(link).toHaveCSS('color', platformColors.prose);
-        if (link === target) {
-          await expect(link).not.toHaveCSS('background-color', restingBackground);
-        } else {
-          await expect(link).toHaveCSS('background-color', restingBackground);
-        }
+        await expect(link).toHaveCSS('background-color', restingBackground);
         if (link === footerLink) await expect(link).toHaveCSS('color', foreground);
-        const hoverBackground = await link.evaluate(
-          (element) => getComputedStyle(element).backgroundColor,
-        );
         await page.mouse.down();
         await expect(link).toHaveCSS('opacity', link === textLink ? '0.6' : '1');
-        if (link === target) {
-          await expect(link).not.toHaveCSS('background-color', hoverBackground);
-        } else {
-          await expect(link).toHaveCSS('background-color', restingBackground);
-        }
+        await expect(link).toHaveCSS('background-color', restingBackground);
         await expect(link).toHaveCSS('translate', 'none');
         const accessibility = await new AxeBuilder({ page })
           .include(link === footerLink ? 'footer' : 'main')
@@ -333,8 +317,8 @@ for (const width of [320, 1440]) {
         name: width < 1024 ? 'Mobile navigation' : 'Primary navigation',
         exact: true,
       });
-      const current = navigation.getByRole('link', { name: 'SDK guidance', exact: true });
-      const inactive = navigation.getByRole('link', { name: 'Packages', exact: true });
+      const current = navigation.getByRole('link', { name: 'Packages', exact: true });
+      const inactive = navigation.getByRole('link', { name: 'Capabilities', exact: true });
       await expect(current).toHaveAttribute('aria-current', 'page');
       await expect(current).toHaveCSS('background-color', platformColors.navigationSelected);
       const selectedBackground = await current.evaluate(
@@ -367,7 +351,6 @@ const REPRESENTATIVE_PATHS = [
   '/packages/core/',
   '/packages/core/api/',
   '/packages/core/diagnostics/',
-  '/runtimes/',
   '/packages/repository/api/',
   '/packages/core/repository-inspection/',
   '/repository-format/',
@@ -1276,20 +1259,20 @@ test('cleans up progress after failed and interrupted navigation and across brow
     .click();
 
   await expect(progress).toBeVisible();
-  await page.getByRole('link', { name: 'SDK guidance', exact: true }).first().click();
-  await expect(page).toHaveURL(toPublicPath('/runtimes/'));
+  await page.getByRole('link', { name: 'Capabilities', exact: true }).first().click();
+  await expect(page).toHaveURL(toPublicPath('/capabilities/'));
   await expect(progress).toBeHidden();
 
   interruptedRequest.resolve();
   await interruptedNavigation;
-  await expect(page).toHaveURL(toPublicPath('/runtimes/'));
+  await expect(page).toHaveURL(toPublicPath('/capabilities/'));
 
   await page.getByRole('link', { name: 'Packages', exact: true }).first().click();
   await expect(page).toHaveURL(toPublicPath('/packages/'));
   await expect(progress).toBeHidden();
 
   await page.goBack();
-  await expect(page).toHaveURL(toPublicPath('/runtimes/'));
+  await expect(page).toHaveURL(toPublicPath('/capabilities/'));
   await expect(progress).toBeHidden();
 
   await page.goForward();
@@ -1392,7 +1375,7 @@ test('marks the current desktop and mobile navigation destinations', async ({ pa
 
   const primaryNavigation = page.getByRole('navigation', { name: 'Primary navigation' });
   const activeDesktopLink = primaryNavigation.locator('a[aria-current="page"]');
-  const inactiveDesktopLink = primaryNavigation.getByRole('link', { name: 'SDK guidance' });
+  const inactiveDesktopLink = primaryNavigation.getByRole('link', { name: 'Capabilities' });
 
   await expect(activeDesktopLink).toHaveText('Packages');
   expect(
@@ -1416,14 +1399,14 @@ test('marks the current desktop and mobile navigation destinations', async ({ pa
   );
 
   await page.setViewportSize({ height: 740, width: 320 });
-  await page.goto(toPublicPath('/runtimes/'));
+  await page.goto(toPublicPath('/capabilities/'));
   await page.getByRole('banner').locator('summary').click();
 
   const mobileNavigation = page.getByRole('navigation', { name: 'Mobile navigation' });
   const activeMobileLink = mobileNavigation.locator('a[aria-current="page"]');
   const inactiveMobileLink = mobileNavigation.getByRole('link', { name: 'Packages' });
 
-  await expect(activeMobileLink).toHaveText('SDK guidance');
+  await expect(activeMobileLink).toHaveText('Capabilities');
   expect(
     await activeMobileLink.evaluate((element) => getComputedStyle(element).backgroundColor),
   ).not.toBe(

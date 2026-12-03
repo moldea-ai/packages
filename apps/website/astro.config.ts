@@ -1,9 +1,8 @@
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
-import { DEFAULT_BASE_PATH, normalizeBasePath, withBase } from '@moldea.ai/website-ui/site';
+import { DEFAULT_BASE_PATH, normalizeBasePath } from '@moldea.ai/website-ui/site';
 
-import { RETIRED_RUNTIME_ROUTES } from './src/lib/redirects/index.ts';
 import { DEFAULT_SITE_URL } from './src/lib/site/constants.ts';
 
 const site = process.env.SITE_URL ?? DEFAULT_SITE_URL;
@@ -15,15 +14,7 @@ export default defineConfig({
   output: 'static',
   prefetch: false,
   trailingSlash: 'always',
-  redirects: Object.fromEntries(
-    RETIRED_RUNTIME_ROUTES.map((route) => [route, withBase('/runtimes/', base)]),
-  ),
-  integrations: [
-    sitemap({
-      filter: (page) =>
-        !RETIRED_RUNTIME_ROUTES.some((route) => new URL(page).pathname === withBase(route, base)),
-    }),
-  ],
+  integrations: [sitemap()],
   markdown: {
     shikiConfig: {
       themes: {

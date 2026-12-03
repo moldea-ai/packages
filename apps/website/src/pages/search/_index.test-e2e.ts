@@ -12,19 +12,19 @@ const documents = [
     url: '/snapshots/',
   },
   {
-    title: 'SDK guidance',
-    description: 'Read runtime guidance.',
-    searchText: 'runtime',
-    url: '/runtimes/',
+    title: 'Declared bindings',
+    description: 'Read about declared bindings.',
+    searchText: 'bindings',
+    url: '/repository-format/',
   },
 ];
 
 // Astro's underscore prefix keeps page-owned browser tests out of production routes.
 for (const [query, status, resultCount] of [
-  ['runtime', '1 result for “runtime”.', 1],
-  ['no-match', 'No matching documentation, capability, or runtime was found.', 0],
-  ['', 'Enter a package, capability, API symbol, or runtime ID.', 0],
-  ['   ', 'Enter a package, capability, API symbol, or runtime ID.', 0],
+  ['bindings', '1 result for “bindings”.', 1],
+  ['no-match', 'No matching documentation or capability was found.', 0],
+  ['', 'Enter a package, capability, or API symbol.', 0],
+  ['   ', 'Enter a package, capability, or API symbol.', 0],
 ] as const) {
   test(`only renders the latest submitted query ${JSON.stringify(query)} after a delayed index`, async ({
     page,
@@ -67,7 +67,7 @@ for (const [query, status, resultCount] of [
       ).toHaveCount(0);
       if (resultCount > 0) {
         await expect(page.locator('[data-search-results]').getByRole('heading')).toHaveText(
-          'SDK guidance',
+          'Declared bindings',
         );
         await input.fill('snapshot');
         await input.press('Enter');
@@ -137,7 +137,7 @@ test('a cleared query stays empty when the pending index fails', async ({ page }
       () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())),
     );
     await expect(page.locator('[data-search-status]')).toHaveText(
-      'Enter a package, capability, API symbol, or runtime ID.',
+      'Enter a package, capability, or API symbol.',
     );
     await expect(page.locator('[data-search-results] li')).toHaveCount(0);
   } finally {

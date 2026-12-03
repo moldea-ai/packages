@@ -1,13 +1,19 @@
 // @vitest-environment node
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  rmdirSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_BASE_PATH, normalizeBasePath } from '@moldea.ai/website-ui/site';
 
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
-
-import { RETIRED_RUNTIME_ROUTES } from '../src/lib/redirects/index.ts';
 
 import { verifyProductionBuild } from './verify-build.ts';
 
@@ -114,32 +120,16 @@ describe('production discovery guards', () => {
     },
   );
 
-  test.each([
-    ['http-equiv="refresh"', 'http-equiv="invalid"'],
-    ['content="0;url=', 'content="2;url='],
-    ['runtimes/', 'packages/'],
-    ['content="noindex"', 'content="index"'],
-    ['rel="canonical"', 'rel="alternate"'],
-    ['<a href=', '<a data-href='],
-  ])('rejects a compatibility redirect with altered %s', (original, replacement) => {
-    replaceArtifactText('compatibility/index.html', original, replacement);
-    expect(() => verifyProductionBuild(directory)).toThrow(
-      'Retired route must immediately redirect',
-    );
-  });
-  test.each(RETIRED_RUNTIME_ROUTES)('rejects an invalid retired-route redirect at %s', (route) => {
-    replaceArtifactText(`${route.slice(1)}index.html`, 'content="noindex"', 'content="index"');
-    expect(() => verifyProductionBuild(directory)).toThrow(
-      'Retired route must immediately redirect',
-    );
-  });
   test('rejects a retired compatibility JSON endpoint', () => {
-    const path = join(directory, 'compatibility', 'runtimes.json');
-    writeFileSync(path, '{}');
+    const parent = join(directory, 'compatibility');
+    const path = join(parent, 'runtimes.json');
+    mkdirSync(parent);
     try {
+      writeFileSync(path, '{}');
       expect(() => verifyProductionBuild(directory)).toThrow('retired compatibility JSON endpoint');
     } finally {
-      rmSync(path);
+      rmSync(path, { force: true });
+      rmdirSync(parent);
     }
   });
   test('rejects a homepage that loses its finding dialog', () => {

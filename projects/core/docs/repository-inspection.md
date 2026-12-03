@@ -42,7 +42,7 @@ export const validate = async (repository: IRepositoryReader) => {
 
 The result contains source identity, validity, format version, summary counts and digests, diagnostics, binding coverage, and `coverageCounts`. Core internally composes canonical discovery, project and context validation, decision graphs, registered-agent assets, mirrors, references, relationships, syntax-only export inventories, and coding-agent integration checks through one budget-aware reader session.
 
-Coverage reports the actual file and export checks performed. It does not establish runtime wiring or SDK compatibility. Validity means zero errors; business readiness remains a separate decision. Explicit manifest acceptances retain warning findings and reasons, count them as `acceptedWarnings`, and exclude them from unaccepted `warnings`. See [diagnostics](/packages/core/diagnostics/).
+Coverage reports the actual file and export checks performed. Use application tests to verify runtime wiring. Validity means zero errors; business readiness remains a separate decision. Explicit manifest acceptances retain warning findings and reasons, count them as `acceptedWarnings`, and exclude them from unaccepted `warnings`. See [diagnostics](/packages/core/diagnostics/).
 
 Structural repository errors and proven missing runtime exports return error diagnostics. A declared source too large for a bounded syntax check produces `not-checked` coverage with reason `resource-limit` without reading that source. Reader access failures, inconsistent entry and source sizes, snapshot drift, cancellation, resource exhaustion outside this optional check, and invalid operation input reject the complete operation with typed exceptions. No partial coverage is returned.
 

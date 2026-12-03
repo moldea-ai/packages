@@ -11,7 +11,6 @@ import ActionLink from '@moldea.ai/website-ui/action-link';
 import HeroBackdrop from '@moldea.ai/website-ui/hero-backdrop';
 import { withBase } from '@moldea.ai/website-ui/site';
 
-import RuntimeGrid from '@moldea.ai/website-ui/runtime-grid';
 import contextAlignmentCover from '../assets/video-covers/context-alignment.jpg';
 import { VideoPreview } from '../components/video-preview/index.ts';
 import { InspectionExample } from '../components/inspection-example/index.ts';
@@ -196,42 +195,7 @@ const basePath = import.meta.env.BASE_URL;
   </section>
 
   <section
-    class="page-shell py-12 sm:py-16"
-    aria-labelledby="runtimes-title"
-  >
-    <header class="mb-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_28rem] lg:items-end">
-      <div>
-        <p class="eyebrow mb-4">SDK guidance</p><h2
-          id="runtimes-title"
-          class="section-title"
-        >
-          SDKs moldea works with
-        </h2>
-      </div>
-      <p class="text-lg leading-8 text-muted-foreground">
-        Find the SDK your application uses and open its official documentation. Core checks declared
-        files and exports; your agent reviews how the application uses them.
-      </p>
-    </header>
-    <RuntimeGrid />
-    <div class="mt-6">
-      <ActionLink
-        href={withBase('/runtimes/', basePath)}
-        variant="link"
-        >Explore SDK guidance <ArrowRight
-          class="size-4"
-          aria-hidden="true"
-        /></ActionLink
-      >
-    </div>
-    <p class="mt-5 text-xs leading-5 text-muted-foreground">
-      Names and marks belong to their respective owners. Labels do not imply SDK compatibility,
-      certification, or vendor endorsement.
-    </p>
-  </section>
-
-  <section
-    class="border-t bg-sidebar py-12 sm:py-16"
+    class="bg-background py-12 sm:py-16"
     aria-labelledby="boundaries-title"
   >
     <div class="page-shell">

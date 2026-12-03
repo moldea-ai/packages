@@ -26,7 +26,7 @@ const result = await core.calculateContentDigest({
 
 ## Manifest parsing
 
-`parseManifest` requires the canonical `/moldea/moldea.yaml` path and validates a complete Repository Format version 1 document. The parser uses the supported YAML 1.2 Core Schema subset and rejects directives, anchors, aliases, merge keys, custom tags, duplicate keys, unknown properties, invalid values, unrecognized official runtime IDs, and non-canonical relationships.
+`parseManifest` requires the canonical `/moldea/moldea.yaml` path and validates a complete Repository Format version 1 document. The parser uses the supported YAML 1.2 Core Schema subset and rejects directives, anchors, aliases, merge keys, custom tags, duplicate keys, unknown properties, invalid values, and non-canonical relationships.
 
 The operation does not read referenced files or check runtime export names. File and export checks require complete repository inspection.
 

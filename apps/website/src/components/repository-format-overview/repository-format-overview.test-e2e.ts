@@ -78,30 +78,41 @@ test('orders the homepage from purpose and a real check to tools and boundaries'
     'See a project change, end to end.',
     'The structure behind every evaluation.',
     'Start with the task.',
-    'SDKs moldea works with',
     'Know what a check tells you.',
   ]);
-  await expect(page.getByRole('region', { name: 'SDKs moldea works with' })).toHaveCount(1);
-  await expect(page.getByRole('list', { name: 'SDKs moldea works with' })).toHaveCount(1);
 });
 
 for (const width of [320, 768, 1024, 1440]) {
-  test(`aligns architecture and runtime introductions at ${width}px`, async ({ page }) => {
+  test(`aligns the architecture, tools, and boundaries sections at ${width}px`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(toPublicPath('/'));
-    for (const title of ['The structure behind every evaluation.', 'SDKs moldea works with']) {
-      const section = page.getByRole('region', { name: title, exact: true });
-      const header = section.locator('header').first();
-      const heading = await header.getByRole('heading', { level: 2 }).boundingBox();
-      const description = await header.locator(':scope > p').boundingBox();
-      if (width >= 1024) {
-        expect(description!.x).toBeGreaterThan(heading!.x + heading!.width);
-        expect(
-          Math.abs(description!.y + description!.height - heading!.y - heading!.height),
-        ).toBeLessThan(1);
-      } else {
-        expect(description!.y).toBeGreaterThan(heading!.y + heading!.height);
-      }
+    const architecture = page.getByRole('region', {
+      name: 'The structure behind every evaluation.',
+    });
+    const header = architecture.locator('header').first();
+    const heading = await header.getByRole('heading', { level: 2 }).boundingBox();
+    const description = await header.locator(':scope > p').boundingBox();
+    if (width >= 1024) {
+      expect(description!.x).toBeGreaterThan(heading!.x + heading!.width);
+      expect(
+        Math.abs(description!.y + description!.height - heading!.y - heading!.height),
+      ).toBeLessThan(1);
+    } else {
+      expect(description!.y).toBeGreaterThan(heading!.y + heading!.height);
     }
+
+    const tools = page.getByRole('region', { name: 'Start with the task.', exact: true });
+    const boundaries = page.getByRole('region', {
+      name: 'Know what a check tells you.',
+      exact: true,
+    });
+    const toolsBounds = await tools.boundingBox();
+    const boundariesBounds = await boundaries.boundingBox();
+    expect(boundariesBounds!.y).toBeCloseTo(toolsBounds!.y + toolsBounds!.height, 0);
+    const toolsHeading = await tools.getByRole('heading', { level: 2 }).boundingBox();
+    const boundariesHeading = await boundaries.getByRole('heading', { level: 2 }).boundingBox();
+    expect(boundariesHeading!.x).toBeCloseTo(toolsHeading!.x, 0);
   });
 }

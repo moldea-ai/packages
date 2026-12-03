@@ -3,11 +3,9 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
-import { RUNTIME_CATALOG } from '@moldea.ai/website-ui/runtime-catalog';
 import { afterEach, beforeAll, describe, expect, test } from 'vitest';
 
 import type { IWebsiteModel } from '../model/types.ts';
-import { RETIRED_RUNTIME_ROUTES } from '../redirects/index.ts';
 import { getCapabilityShowcase } from '../capabilities/index.ts';
 
 import {
@@ -257,7 +255,7 @@ describe('route generation', () => {
   });
 });
 
-test('keeps machine discovery deterministic and represents every package and runtime label', () => {
+test('keeps machine discovery deterministic and represents every package', () => {
   const model = getCurrentWebsiteModel();
   const text = createLlmsText(
     model.packages,
@@ -275,8 +273,6 @@ test('keeps machine discovery deterministic and represents every package and run
     expect(text).toContain(
       `[${pkg.name}](${pkg.route}): ${pkg.documents.find(({ slug }) => slug === '')?.description}`,
     );
-  for (const runtime of RUNTIME_CATALOG)
-    expect(text).toContain(`[${runtime.displayName}](/runtimes/#${runtime.id})`);
   for (const [, route] of text.matchAll(/\[[^\]]+\]\((\/[^)\s]+)\)/g))
     expect(model.routes).toContain(route.split('#')[0]);
   expect(text).not.toMatch(
@@ -334,19 +330,6 @@ describe('createSearchRecords', () => {
     );
     expect(JSON.stringify(capabilityRecords)).not.toContain('export async function');
     expect(JSON.stringify(capabilityRecords)).not.toContain('boundaryVersion');
-  });
-  test('indexes SDK entries without retaining retired discovery routes', () => {
-    const model = getCurrentWebsiteModel();
-    for (const runtime of RUNTIME_CATALOG)
-      expect(
-        model.searchRecords.filter(({ route }) => route === `/runtimes/#${runtime.id}`),
-      ).toHaveLength(1);
-    expect(model.searchRecords.filter(({ route }) => route === '/runtimes/')).toHaveLength(1);
-    expect(model.searchRecords.some(({ route }) => RETIRED_RUNTIME_ROUTES.includes(route))).toBe(
-      false,
-    );
-    expect(model.routes).toEqual(expect.arrayContaining(RETIRED_RUNTIME_ROUTES));
-    expect(model.routes).not.toContain('/compatibility/runtimes.json');
   });
   test('keeps search deterministic when packages are discovered in reverse order', () => {
     const model = getCurrentWebsiteModel();

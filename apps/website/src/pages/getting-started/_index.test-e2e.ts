@@ -425,7 +425,6 @@ test('connects homepage, desktop navigation, and footer to the guide', async ({ 
     ['Core', '/packages/core/'],
     ['Repository', '/packages/repository/'],
     ['Repository FS', '/packages/repository-fs/'],
-    ['SDK guidance', '/runtimes/'],
   ] as const) {
     await expect(content.getByRole('link', { name, exact: true })).toHaveAttribute(
       'href',
