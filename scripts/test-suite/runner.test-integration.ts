@@ -121,17 +121,18 @@ test.each(['essential', 'full'])(
         .trim()
         .split('\n')
         .map((line) => JSON.parse(line) as { args: string[]; suite: string });
-      expect(records).toHaveLength(6);
+      expect(records).toHaveLength(suite === 'essential' ? 7 : 6);
       expect(records.every((record) => record.suite === suite)).toBe(true);
       expect(records.map((record) => record.args.join(' '))).toStrictEqual(
         suite === 'essential'
           ? [
-              'exec turbo run build --filter=@moldea.ai/cli...',
+              'run website:prepare',
               'run test:root:unit',
               'exec turbo run test:unit --filter=!@moldea.ai/packages-website',
               'run test:root:integration',
               'exec turbo run test:integration --concurrency=1 --filter=!@moldea.ai/packages-website --filter=!@moldea.ai/website-ui',
               'exec turbo run test:e2e --concurrency=1 --filter=!@moldea.ai/packages-website',
+              '--filter @moldea.ai/packages-website run test:e2e:chip-geometry',
             ]
           : [
               'run website:prepare',
@@ -147,6 +148,30 @@ test.each(['essential', 'full'])(
     }
   },
 );
+
+test('essential E2E propagates a failing chip geometry check', async () => {
+  const fixture = await createFixture();
+  try {
+    const result = await runProcess({
+      command: process.execPath,
+      args: [cli, 'essential', 'e2e'],
+      env: { ...fixture.env, MOLDEA_SUITE_FAIL: 'test:e2e:chip-geometry' },
+      timeoutSeconds: 30,
+    });
+    expect(result.exitCode).toBe(7);
+    const commands = (await readFile(fixture.record, 'utf8'))
+      .trim()
+      .split('\n')
+      .map((line) => (JSON.parse(line) as { args: string[] }).args.join(' '));
+    expect(commands).toStrictEqual([
+      'run website:prepare',
+      'exec turbo run test:e2e --concurrency=1 --filter=!@moldea.ai/packages-website',
+      '--filter @moldea.ai/packages-website run test:e2e:chip-geometry',
+    ]);
+  } finally {
+    await rm(fixture.root, { recursive: true, force: true });
+  }
+});
 
 test('real stage failure stops subsequent commands and optional stages stay isolated', async () => {
   const fixture = await createFixture();

@@ -29,9 +29,9 @@ const items: IInspectionMetadataItem[] = [
   aria-label="Binding check"
   data-inspection-binding
 >
-  <div class="flex min-w-0 items-start gap-3">
+  <div class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3">
     <IconTile tone={outcome.tone}><Icon /></IconTile>
-    <div class="min-w-0 flex-1">
+    <div class="min-w-0">
       <div class="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <span class="text-xs text-muted-foreground">{relationship.label}</span>
         <InspectionBadge presentation={outcome} />
@@ -40,20 +40,21 @@ const items: IInspectionMetadataItem[] = [
         <CodeText
           value={formatRepositoryPath(binding.path)}
           title=""
+          overflow="wrap"
         />
       </p>
+      {
+        items.length > 0 && (
+          <div class="mt-3">
+            <InspectionMetadata {items} />
+          </div>
+        )
+      }
+      {
+        binding.reason && (
+          <p class="mt-3 text-xs leading-5 wrap-anywhere text-muted-foreground">{binding.reason}</p>
+        )
+      }
     </div>
   </div>
-  {
-    items.length > 0 && (
-      <div class="mt-3">
-        <InspectionMetadata {items} />
-      </div>
-    )
-  }
-  {
-    binding.reason && (
-      <p class="mt-3 text-xs leading-5 wrap-anywhere text-muted-foreground">{binding.reason}</p>
-    )
-  }
 </article>

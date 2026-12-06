@@ -8,9 +8,10 @@ import CodeText from '../../code-text/code-text.component.astro';
 interface Props {
   items: IInspectionMetadataItem[];
   stacked?: boolean;
+  canRevealFullValue?: boolean;
   class?: string;
 }
-const { items, stacked = false, class: className } = Astro.props;
+const { items, stacked = false, canRevealFullValue = false, class: className } = Astro.props;
 ---
 
 <dl
@@ -30,18 +31,23 @@ const { items, stacked = false, class: className } = Astro.props;
               {item.label}
             </dt>
             <dd class="max-w-full min-w-0">
-              <span class="inline-flex min-h-6 max-w-full min-w-0 items-center justify-start gap-1.5 rounded-md bg-code px-1.5 py-0.5 whitespace-normal text-code-foreground">
-                <>
+              <span class="inline-grid min-h-6 max-w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] content-center items-start gap-1.5 rounded-md bg-code px-1.5 py-0.5 text-xs text-code-foreground">
+                <span class="grid h-[1lh] place-items-center">
                   <Icon
-                    class="size-3 shrink-0"
+                    class="size-3"
                     aria-hidden="true"
                   />
-                  <CodeText
-                    value={item.value}
-                    title=""
-                    class:list={['min-w-0 font-mono font-normal', 'text-xs']}
-                  />
-                </>
+                </span>
+                <CodeText
+                  value={item.value}
+                  title=""
+                  overflow={
+                    canRevealFullValue && (item.icon === 'code' || item.icon === 'export')
+                      ? 'ellipsis'
+                      : 'wrap'
+                  }
+                  class="min-w-0 font-mono font-normal"
+                />
               </span>
             </dd>
           </>

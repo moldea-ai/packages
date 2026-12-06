@@ -51,35 +51,41 @@ const metadata: IInspectionMetadataItem[] = [
     class="pointer-events-none absolute top-4 right-4 size-4 text-muted-foreground sm:top-5 sm:right-5"
     aria-hidden="true"
   />
-  <div class="pointer-events-none relative min-w-0 pr-7">
-    <div class="flex min-w-0 items-start gap-3">
-      <IconTile tone={impact.tone}><Icon /></IconTile>
-      <div class="min-w-0 flex-1">
-        <div class="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2">
-          <span class="text-xs text-muted-foreground">{subject.label}</span><InspectionBadge
-            presentation={impact}
-          />
-        </div>
-        <p class="mt-1.5 text-sm leading-snug font-semibold wrap-anywhere">{finding.message}</p>
+  <div
+    class="pointer-events-none relative grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3 pr-7"
+  >
+    <IconTile tone={impact.tone}><Icon /></IconTile>
+    <div class="min-w-0">
+      <div class="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <span class="text-xs text-muted-foreground">{subject.label}</span><InspectionBadge
+          presentation={impact}
+        />
       </div>
+      <p class="mt-1.5 text-sm leading-snug font-semibold wrap-anywhere">{finding.message}</p>
+      {
+        (finding.target || finding.related) && (
+          <div class="mt-3">
+            <InspectionMetadata
+              items={[finding.target, finding.related].filter((item) => item !== undefined)}
+              canRevealFullValue
+            />
+          </div>
+        )
+      }
+      <div class="mt-2">
+        <InspectionMetadata
+          items={metadata}
+          canRevealFullValue
+        />
+      </div>
+      {
+        finding.severity === 'warning' && finding.accepted && finding.reason && (
+          <p class="mt-3 text-xs leading-5 wrap-anywhere text-muted-foreground">
+            <span class="font-medium text-foreground">Accepted in moldea.yaml</span> ·{' '}
+            {finding.reason}
+          </p>
+        )
+      }
     </div>
-    {
-      (finding.target || finding.related) && (
-        <div class="mt-3">
-          <InspectionMetadata
-            items={[finding.target, finding.related].filter((item) => item !== undefined)}
-          />
-        </div>
-      )
-    }
-    <div class="mt-2"><InspectionMetadata items={metadata} /></div>
-    {
-      finding.severity === 'warning' && finding.accepted && finding.reason && (
-        <p class="mt-3 text-xs leading-5 wrap-anywhere text-muted-foreground">
-          <span class="font-medium text-foreground">Accepted in moldea.yaml</span> ·{' '}
-          {finding.reason}
-        </p>
-      )
-    }
   </div>
 </article>

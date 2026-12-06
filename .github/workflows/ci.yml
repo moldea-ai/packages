@@ -19,6 +19,11 @@ on:
         required: false
         type: boolean
         default: false
+      website_ui_release:
+        description: Require Chromium chip geometry for the selected Website UI release.
+        required: false
+        type: boolean
+        default: false
       comparison_commit:
         description: Exact comparison commit for ordinary main-push verification.
         required: false
@@ -147,6 +152,10 @@ jobs:
 
       - name: Verify Selected Workspaces and Shared Contracts
         run: pnpm ci:run checks
+
+      - name: Verify Website UI Chip Geometry
+        if: ${{ inputs.website_ui_release == true }}
+        run: pnpm --filter @moldea.ai/packages-website test:e2e:chip-geometry
 
   pack:
     name: Pack Public Package Artifacts

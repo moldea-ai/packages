@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import tailwindcss from '@tailwindcss/vite';
 import { build } from 'astro';
 import { DEFAULT_BASE_PATH, withBase } from '@moldea.ai/website-ui/site';
@@ -399,4 +399,195 @@ test('finding evaluation lifecycle restores focus through case, finding and eval
   await page.keyboard.press('Escape');
   await expect(example).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+const inspectionExport = 'loadRepositoryInspectionReviewInstructions';
+const inspectionFilename = 'retainedSourceInspectionApprovalInstructionsForAnExternalWorkspace.cjs';
+const inspectionCode = 'REPOSITORYINSPECTIONAPPROVALPOLICYREQUIRESEXPLICITREVIEW';
+const inspectionTarget = 'src/integrations/repository-inspection/approval-policies/review.ts';
+const chipResult = {
+  title: 'Repository inspection',
+  label: 'Failed',
+  tone: 'danger',
+  findings: [
+    {
+      id: 'geometry-finding',
+      kind: 'structural',
+      code: inspectionCode,
+      severity: 'error',
+      group: 'references',
+      message: 'The inspection references an export that the repository does not declare.',
+      target: { label: 'Target', value: inspectionTarget, icon: 'file' },
+      related: { label: 'Export', value: inspectionExport, icon: 'export' },
+      record: { code: inspectionCode },
+      field: [],
+      facts: [],
+      guidanceHref: '/guidance/',
+      evidence: [],
+    },
+  ],
+  bindings: [
+    {
+      relationship: 'instruction-loader',
+      path: inspectionFilename,
+      symbol: inspectionExport,
+      owner: { label: 'Agent', value: 'reviewer', icon: 'agent' },
+      outcome: 'not-checked',
+      reason: 'Export checks are not supported for this file type.',
+    },
+  ],
+};
+
+/** Measures the code lines and adjacent icon without changing the rendered layout. */
+const measureInspectionChip = (chip: Locator) =>
+  chip.evaluate((element) => {
+    const bounds = element.getBoundingClientRect();
+    const lineHeight = parseFloat(getComputedStyle(element).lineHeight);
+    const icon = element.parentElement?.querySelector(':scope > svg')?.getBoundingClientRect();
+    const range = document.createRange();
+    const lineStarts = new Map<number, number>();
+    for (const node of element.childNodes) {
+      if (node.nodeType !== Node.TEXT_NODE) continue;
+      range.selectNodeContents(node);
+      for (const rect of range.getClientRects()) {
+        if (rect.width > 0) {
+          lineStarts.set(rect.top, Math.min(lineStarts.get(rect.top) ?? rect.left, rect.left));
+        }
+      }
+    }
+    const edges = [...lineStarts.values()];
+    return {
+      lines: lineStarts.size,
+      edgeVariance: edges.length ? Math.max(...edges) - Math.min(...edges) : 0,
+      iconOffset: icon ? icon.top + icon.height / 2 - bounds.top - lineHeight / 2 : null,
+      chipHeight: element.parentElement!.getBoundingClientRect().height,
+      ellipsized:
+        getComputedStyle(element).textOverflow === 'ellipsis' &&
+        element.scrollWidth > element.clientWidth,
+      fits: element.scrollWidth <= element.clientWidth + 1,
+    };
+  });
+
+test.describe('inspection chip geometry', () => {
+  test.use({ hasTouch: true });
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`chip geometry keeps inspection values beside the icon in ${colorScheme}`, async ({
+      page,
+    }) => {
+      // compile the disposable Astro consumer before measuring the live fixtures
+      test.setTimeout(60_000);
+      const appDirectory = fileURLToPath(new URL('../../../', import.meta.url));
+      const directory = mkdtempSync(join(appDirectory, '.inspection-chip-'));
+      const fixturePath = withBase('/chip-fixture/', process.env.BASE_PATH ?? DEFAULT_BASE_PATH);
+      try {
+        mkdirSync(join(directory, 'src', 'pages'), { recursive: true });
+        writeFileSync(
+          join(directory, 'src', 'styles.css'),
+          "@import '@moldea.ai/website-ui/styles.css';\n",
+        );
+        writeFileSync(
+          join(directory, 'src', 'pages', 'index.astro'),
+          [
+            '---',
+            "import ActionButton from '@moldea.ai/website-ui/action-button';",
+            "import CodeText from '@moldea.ai/website-ui/code-text';",
+            "import InspectionList from '@moldea.ai/website-ui/inspection-list';",
+            "import '../styles.css';",
+            `const result = ${JSON.stringify(chipResult)};`,
+            '---',
+            '<html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1" />',
+            '<title>Chip geometry</title></head><body><main class="mx-auto max-w-2xl space-y-4 p-4">',
+            '<ActionButton variant="outline" aria-label="Example action"><CodeText value="reviewer" /></ActionButton>',
+            '<InspectionList id="geometry" {result} isBindingDisclosureOpen />',
+            '</main></body></html>',
+          ].join('\n'),
+        );
+        await build({
+          root: directory,
+          configFile: false,
+          base: fixturePath,
+          logLevel: 'silent',
+          build: { inlineStylesheets: 'always' },
+          vite: { plugins: [tailwindcss()] },
+        });
+        const output = join(directory, 'dist');
+        const files = new Map([[fixturePath, join(output, 'index.html')]]);
+        for (const entry of readdirSync(join(output, '_astro'), { withFileTypes: true })) {
+          if (entry.isFile()) {
+            files.set(`${fixturePath}_astro/${entry.name}`, join(output, '_astro', entry.name));
+          }
+        }
+        await page.route(`**${fixturePath}**`, async (route) => {
+          const file = files.get(new URL(route.request().url()).pathname);
+          await route.fulfill(file ? { path: file } : { status: 404 });
+        });
+        await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+        for (const width of [320, 1440]) {
+          await test.step(`${width}px`, async () => {
+            await page.setViewportSize({ width, height: 900 });
+            await page.goto(fixturePath);
+            await page.evaluate(async (dark) => {
+              document.documentElement.classList.toggle('dark', dark);
+              await document.fonts.ready;
+            }, colorScheme === 'dark');
+            const finding = page.getByRole('article', { name: 'Structural finding' });
+            const binding = page.getByRole('article', { name: 'Binding check' });
+            const short = await measureInspectionChip(
+              binding.getByText('reviewer', { exact: true }),
+            );
+            expect.soft(Math.abs(short.iconOffset!)).toBeLessThanOrEqual(1);
+            expect.soft(short.chipHeight).toBeCloseTo(24, 0);
+            const plain = page.getByRole('button', { name: 'Example action' }).locator('code');
+            expect((await measureInspectionChip(plain)).iconOffset).toBeNull();
+            const exportValue = await measureInspectionChip(
+              binding.locator('code').filter({
+                hasText: inspectionExport,
+              }),
+            );
+            const filename = await measureInspectionChip(
+              binding.locator('code').filter({
+                hasText: inspectionFilename,
+              }),
+            );
+            expect.soft(exportValue.fits).toBe(true);
+            expect.soft(Math.abs(exportValue.iconOffset!)).toBeLessThanOrEqual(1);
+            expect.soft(filename.fits).toBe(true);
+            expect.soft(filename.ellipsized).toBe(false);
+            if (width === 320) {
+              expect.soft(filename.lines).toBeGreaterThan(1);
+              const cardCode = finding.locator('code').filter({ hasText: inspectionCode });
+              expect.soft((await measureInspectionChip(cardCode)).ellipsized).toBe(true);
+            }
+            const trigger = finding.getByRole('link', { name: /^View finding:/u });
+            await trigger.press('Enter');
+            const dialog = page.getByRole('dialog', { name: 'Structural finding', exact: true });
+            await expect(dialog).toBeVisible();
+            const target = await measureInspectionChip(
+              dialog.locator('code').filter({
+                hasText: inspectionTarget,
+              }),
+            );
+            expect.soft(Math.abs(target.iconOffset!)).toBeLessThanOrEqual(1);
+            expect.soft(target.edgeVariance).toBeLessThanOrEqual(1);
+            if (width === 320) expect.soft(target.lines).toBeGreaterThan(1);
+            const fullCode = dialog.getByText(inspectionCode, { exact: true });
+            await expect(fullCode).toBeVisible();
+            expect.soft((await measureInspectionChip(fullCode)).fits).toBe(true);
+            await dialog.press('Escape');
+            await expect(dialog).toBeHidden();
+            if (width === 320) {
+              await trigger.tap();
+              await expect(fullCode).toBeVisible();
+              await dialog.press('Escape');
+              await expect(dialog).toBeHidden();
+            }
+          });
+        }
+      } finally {
+        await page.unrouteAll({ behavior: 'wait' });
+        rmSync(directory, { force: true, recursive: true });
+      }
+    });
+  }
 });

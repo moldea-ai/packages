@@ -4,7 +4,7 @@ Public packages release automatically after their changes reach `main`. Pull req
 
 The trusted build records and verifies the exact package checksums. The Linux, macOS, and Windows CLI runtime jobs use those tarballs to install the npm command and extract its portable build. Publication waits for both forms to pass the same repository checks. The portable smoke verifies its own checksum manifest and runs with Git on a restricted PATH and HTTP and HTTPS proxies set to a closed port.
 
-The packages website's browser suite belongs to explicit local full or focused verification. It does not gate automatic CI, package publication, or registry recovery. `pnpm test:full` retains the complete browser coverage.
+The focused Chromium inspection chip geometry cases gate every release containing Website UI, including trusted registry recovery. They run in the existing Linux verification job before publication. Other packages website browser cases run through explicit local full or focused verification.
 
 Packages Pages runs after each successful `Publish npm Packages` run on `main` and builds that run's exact commit, so the versions it advertises are already published. It still checks every advertised exact package version through the release owner's bounded registry propagation checks before deployment. Each registry request has a 30-second timeout, which covers its retries of a transient registry failure, and the availability job has a ten-minute ceiling. A failed or cancelled publication deploys nothing; if npm remains unavailable, the existing site stays deployed until Pages is rerun for the same run. A newer deployment queues behind one in progress instead of cancelling it. This check uses fresh registry state rather than a build cache.
 
@@ -39,7 +39,7 @@ Publication uses npm OIDC without an npm token. Although publication jobs run th
 
 ## Preparing a release
 
-The [testing guide](testing.md) owns essential/full selection. `pnpm test` and automatic publication/recovery select essential; `pnpm test:full` remains the complete explicit local suite. Release artifact preparation does not promote test priority. Publication requires no local-full attestation, semantic evidence or browser approval step.
+The [testing guide](testing.md) owns essential/full selection. `pnpm test` and automatic publication/recovery select essential; `pnpm test:full` remains the complete explicit local suite. Release artifact preparation does not promote test priority. Publication requires no local-full attestation or manual browser approval step.
 
 1. Audit the complete diff against its base commit using the release-relevance rules below. When both commits are available, run:
 
