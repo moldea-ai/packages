@@ -104,6 +104,7 @@ jobs:
       release_build: ${{ needs.plan.outputs.has_releases == 'true' }}
       comparison_commit: ${{ github.event.before || '' }}
       release_project: ${{ needs.plan.outputs.project_key }}
+      website_ui_release: ${{ needs.plan.outputs.website_ui == 'true' }}
 
   release_repository:
     name: Release Repository

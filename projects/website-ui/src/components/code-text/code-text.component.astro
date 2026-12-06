@@ -6,12 +6,13 @@ import { splitCodeSegments } from '@moldea.ai/website-ui/code-presentation';
  * Renders a code element whose text wraps only after `/`, `_`, `.` or `-`, never mid-word and
  * never before a final extension. A value with no permitted break and no whitespace stays on one
  * line and truncates with an ellipsis; its full text stays in the DOM and in a title unless the
- * caller supplies one.
+ * caller supplies one. Explicit overflow can wrap any value or ellipsize it on one line.
  */
 interface Props extends HTMLAttributes<'code'> {
   value: string;
+  overflow?: 'wrap' | 'ellipsis';
 }
-const { value, title, ...attributes } = Astro.props;
+const { value, title, overflow, ...attributes } = Astro.props;
 const segments = splitCodeSegments(value);
 const isUnbreakable = segments.length === 1 && !/\s/u.test(value);
 ---
@@ -19,6 +20,6 @@ const isUnbreakable = segments.length === 1 && !/\s/u.test(value);
 <code
   {...attributes}
   title={title ?? (isUnbreakable ? value : undefined)}
-  data-code-text={isUnbreakable ? 'unbreakable' : undefined}
+  data-code-text={overflow ?? (isUnbreakable ? 'unbreakable' : undefined)}
   >{segments.map((segment, index) => (index > 0 ? [<wbr />, segment] : segment))}</code
 >

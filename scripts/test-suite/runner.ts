@@ -100,7 +100,7 @@ const runCommand = async (
 export const runTestSuite = async (run: ITestSuiteRun, signal?: AbortSignal): Promise<number> => {
   const env = { ...process.env, MOLDEA_TEST_SUITE: run.suite };
   const commands: string[][] = [
-    run.suite === 'full'
+    run.suite === 'full' || run.stages.includes('e2e')
       ? ['run', 'website:prepare']
       : ['exec', 'turbo', 'run', 'build', '--filter=@moldea.ai/cli...'],
   ];
@@ -114,6 +114,9 @@ export const runTestSuite = async (run: ITestSuiteRun, signal?: AbortSignal): Pr
       ...(stage === 'unit' ? [] : ['--concurrency=1']),
       ...(run.suite === 'essential' ? ESSENTIAL_WORKSPACE_FILTERS[stage] : []),
     ]);
+    if (run.suite === 'essential' && stage === 'e2e') {
+      commands.push(['--filter', '@moldea.ai/packages-website', 'run', 'test:e2e:chip-geometry']);
+    }
   }
   for (const command of commands) {
     const code = await runCommand(command, env, signal);

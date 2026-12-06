@@ -218,10 +218,16 @@ describe('npm release workflow', () => {
     );
   });
 
-  test('publication uses essential qualification without a browser gate', () => {
+  test('publication uses essential qualification with a focused Website UI check', () => {
     expect(publishWorkflow.jobs?.['verify']?.with?.['test_suite']).toBe('essential');
     expect(publishWorkflow.jobs).not.toHaveProperty('website_browser');
-    expect(publishSource).not.toContain('test:e2e');
+    expect(publishWorkflow.jobs?.['verify']?.with?.['website_ui_release']).toBe(
+      "${{ needs.plan.outputs.website_ui == 'true' }}",
+    );
+    expect(publishWorkflow.jobs?.['release_website_ui']?.needs).toContain('verify');
+    expect(publishWorkflow.jobs?.['release_website_ui']?.if).toContain(
+      "needs.verify.result == 'success'",
+    );
     expect(rootPackageManifest.scripts?.['test:full']).toBe(
       'node scripts/test-suite/test-suite.cli.ts full',
     );

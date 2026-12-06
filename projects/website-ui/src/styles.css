@@ -133,13 +133,17 @@
 
 @layer components {
   /* CodeText values with no permitted break stay on one line and truncate; caller utilities such as block still win */
-  code[data-code-text='unbreakable'] {
+  code:is([data-code-text='unbreakable'], [data-code-text='ellipsis']) {
     display: inline-block;
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     vertical-align: bottom;
+  }
+
+  code[data-code-text='wrap'] {
+    overflow-wrap: break-word;
   }
 
   /* an unbreakable chip keeps an inline chip's box and position, so its padding never adds line spacing */

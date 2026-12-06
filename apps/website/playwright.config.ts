@@ -66,6 +66,15 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
+    ...(process.env.MOLDEA_UI_GEOMETRY_WEBKIT === '1'
+      ? [
+          {
+            name: 'webkit',
+            grep: /chip geometry/u,
+            use: { ...devices['Desktop Safari'] },
+          },
+        ]
+      : []),
   ],
   webServer: {
     command: `pnpm build && pnpm exec vite preview --base ${basePath} --host 127.0.0.1 --port ${previewPort} --strictPort`,

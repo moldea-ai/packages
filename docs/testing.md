@@ -2,12 +2,12 @@
 
 ## Commands and completion
 
-| Root command                                               | Selection                                                          |
-| ---------------------------------------------------------- | ------------------------------------------------------------------ |
-| `pnpm test`                                                | Essential unit, integration, and installed CLI coverage, in order. |
-| `pnpm test:full`                                           | Every deterministic category, including website browsers.          |
-| `pnpm test unit` / `pnpm test:full integration`            | One selected stage. The other supported stage is `e2e`.            |
-| `pnpm test:unit`, `pnpm test:integration`, `pnpm test:e2e` | Complete granular categories when `MOLDEA_TEST_SUITE` is unset.    |
+| Root command                                               | Selection                                                           |
+| ---------------------------------------------------------- | ------------------------------------------------------------------- |
+| `pnpm test`                                                | Essential unit, integration, installed CLI and focused website E2E. |
+| `pnpm test:full`                                           | Every deterministic category, including website browsers.           |
+| `pnpm test unit` / `pnpm test:full integration`            | One selected stage. The other supported stage is `e2e`.             |
+| `pnpm test:unit`, `pnpm test:integration`, `pnpm test:e2e` | Complete granular categories when `MOLDEA_TEST_SUITE` is unset.     |
 
 Root commands force their mode for children. Only `essential` and `full` are valid explicit `MOLDEA_TEST_SUITE` values. Invalid root modes/stages/extra arguments fail before setup. Missing tests fail; intentionally full-only categories are omitted before invoking their scripts.
 
@@ -27,13 +27,13 @@ Classify each new or materially changed scenario family by its concrete failure 
 
 Use Vitest's native `{ tags: ['full'] }` options for secondary cases in mixed files. Unsafe-URL refusal stays untagged while search ranking is full-only. Shared configuration registers the tag and skips it only in essential mode.
 
-Use `FULL_ONLY_TEST_FILES` in `scripts/test-suite/constants.ts` for whole secondary files that should not be imported. It covers presentation-only Website UI modules and resource calibration. Root per-stage workspace filters omit all packages-website categories and Website UI's installed integration before their setup. Add no parallel test trees or priority registries. Do not enable `passWithNoTests` to accommodate empty categories.
+Use `FULL_ONLY_TEST_FILES` in `scripts/test-suite/constants.ts` for whole secondary files that should not be imported. It covers presentation-only Website UI modules and resource calibration. Root per-stage filters omit the full packages-website categories and Website UI's installed integration. The focused Chromium chip geometry cases are essential coverage for the inspection chip contract. Add no parallel test trees or priority registries. Do not enable `passWithNoTests` to accommodate empty categories.
 
 Primary Repository/Repository FS/Core/CLI families remain essential unless explicitly classified secondary. Compact packed CLI coverage establishes installed commands, safe JSON errors, POSIX SIGINT/SIGTERM shutdown without partial output, and unchanged Git state. These cases share one installed read-only fixture; the larger installed regression corpus remains reachable in full and complete focused runs. Markdown/search retain distinct content-security cases in essential.
 
 ## Preparation, cache, and interruption
 
-The runner prepares the CLI closure for essential and uses `website:prepare` for full, then runs selected stages in order. Integration and E2E stay serial. Granular commands retain their existing preparation requirements. Private root `#test-suite` imports share the implementation between native Node TypeScript and workspace configuration typechecking without changing public package configuration.
+The runner uses `website:prepare` for full and for essential E2E. Other essential selections prepare the CLI closure. It then runs the selected stages in order. Integration and E2E stay serial. Granular commands retain their existing preparation requirements. Private root `#test-suite` imports share the implementation between native Node TypeScript and workspace configuration typechecking without changing public package configuration.
 
 Turbo hashes `MOLDEA_TEST_SUITE` and shared suite/Vitest inputs for affected test tasks. Essential/full cache entries are distinct. Existing integration/E2E cacheability and ordering remain; unrelated production build inputs are unchanged.
 
@@ -52,6 +52,6 @@ Essential runs build, lint, types, formatting, root contracts, selected primary 
 
 The native Windows lane pins Node 24.16.0 in ordinary and release verification to avoid the upstream Windows TCP crash in 24.15.0. The workflow contract tests cover the ordinary and release setup paths. See [affected CI](local-development.md#affected-ci).
 
-Complete local full includes packages-website browsers; automatic CI and publication exclude them. Website UI releases retain essential package tests, Linux quality checks, native OS checks, and checksummed release artifacts while omitting website test categories and installed UI presentation coverage. Runtime releases retain primary package correctness and compact essential packed consumers; the broader Node.js and packed-consumer coverage belongs to explicit full qualification. Browser tests remain available through `pnpm test:full` and complete focused website commands. Pages retains source, quality, production-artifact validation, exact-source and advertised-version gates without frontend test permutations. No local-full attestation, semantic evidence, or approval is required for publication.
+Complete local full includes packages-website browsers. Website UI publication, including mixed releases and trusted recovery, gates on the focused Chromium chip geometry check in the existing CI verification job. Other packages-website browser cases run locally. Use `pnpm --filter @moldea.ai/packages-website test:e2e:chip-geometry` after changes to inspection chips, with WebKit opt-in as documented in the [Website UI README](../projects/website-ui/README.md). Website UI releases retain essential package tests, Linux quality checks, native OS checks, and checksummed release artifacts alongside the focused Chromium check. Runtime releases retain primary package correctness and compact essential packed consumers; the broader Node.js and packed-consumer coverage belongs to explicit full qualification. Browser tests remain available through `pnpm test:full` and complete focused website commands. Pages retains source, quality, production-artifact validation, exact-source and advertised-version gates without frontend test permutations. No local-full attestation, semantic evidence, or approval is required for publication.
 
 Daily Registry Canary uses essential packed consumers with fresh live registry resolution and failure reporting. This provides reduced compatibility assurance. Explicit full live canary qualification remains required before advancing the reviewed registry snapshot; daily essential success alone is insufficient.

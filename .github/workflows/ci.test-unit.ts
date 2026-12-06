@@ -92,6 +92,20 @@ test('heavy checks consume the validated plan without packing artifacts', () => 
   expect(source).not.toContain('run: pnpm docs:check');
 });
 
+test('requires the focused Chromium check when Website UI is selected for release', () => {
+  expect(workflow.on['workflow_call']?.inputs?.['website_ui_release']).toMatchObject({
+    type: 'boolean',
+    default: false,
+  });
+  expect(
+    workflow.jobs['checks']?.steps?.find(({ name }) => name === 'Verify Website UI Chip Geometry'),
+  ).toMatchObject({
+    if: '${{ inputs.website_ui_release == true }}',
+    run: 'pnpm --filter @moldea.ai/packages-website test:e2e:chip-geometry',
+  });
+  expect(workflow.jobs['verify']?.needs).toContain('checks');
+});
+
 test('a conditional pack job builds the complete artifacts in the checks image', () => {
   const pack = workflow.jobs['pack'];
   expect(pack).toMatchObject({
