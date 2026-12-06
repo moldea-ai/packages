@@ -403,7 +403,7 @@ test('finding evaluation lifecycle restores focus through case, finding and eval
 
 const inspectionExport = 'loadRepositoryInspectionReviewInstructions';
 const inspectionFilename = 'retainedSourceInspectionApprovalInstructionsForAnExternalWorkspace.cjs';
-const inspectionCode = 'REPOSITORYINSPECTIONAPPROVALPOLICYREQUIRESEXPLICITREVIEW';
+const inspectionCode = 'MOLDEA_REFERENCE_EXPORT_MISSING';
 const inspectionTarget = 'src/integrations/repository-inspection/approval-policies/review.ts';
 const chipResult = {
   title: 'Repository inspection',
@@ -554,10 +554,18 @@ test.describe('inspection chip geometry', () => {
             expect.soft(Math.abs(exportValue.iconOffset!)).toBeLessThanOrEqual(1);
             expect.soft(filename.fits).toBe(true);
             expect.soft(filename.ellipsized).toBe(false);
+            const cardCode = await measureInspectionChip(
+              finding.locator('code').filter({ hasText: inspectionCode }),
+            );
+            const cardExport = await measureInspectionChip(
+              finding.locator('code').filter({ hasText: inspectionExport }),
+            );
+            expect.soft(cardCode.lines).toBe(1);
+            expect.soft(cardExport.lines).toBe(1);
             if (width === 320) {
               expect.soft(filename.lines).toBeGreaterThan(1);
-              const cardCode = finding.locator('code').filter({ hasText: inspectionCode });
-              expect.soft((await measureInspectionChip(cardCode)).ellipsized).toBe(true);
+              expect.soft(cardCode.ellipsized).toBe(true);
+              expect.soft(cardExport.ellipsized).toBe(true);
             }
             const trigger = finding.getByRole('link', { name: /^View finding:/u });
             await trigger.press('Enter');

@@ -21,5 +21,9 @@ const isUnbreakable = segments.length === 1 && !/\s/u.test(value);
   {...attributes}
   title={title ?? (isUnbreakable ? value : undefined)}
   data-code-text={overflow ?? (isUnbreakable ? 'unbreakable' : undefined)}
-  >{segments.map((segment, index) => (index > 0 ? [<wbr />, segment] : segment))}</code
+  >{
+    overflow === 'ellipsis'
+      ? value
+      : segments.map((segment, index) => (index > 0 ? [<wbr />, segment] : segment))
+  }</code
 >
