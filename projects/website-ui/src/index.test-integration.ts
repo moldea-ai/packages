@@ -267,7 +267,7 @@ describe('published website UI package', () => {
     const packResult = JSON.parse(output) as IPackDryRunResult;
     const packedPaths = packResult.files.map((file) => file.path);
 
-    expect(packResult).toMatchObject({ name: '@moldea.ai/website-ui', version: '6.1.0' });
+    expect(packResult).toMatchObject({ name: '@moldea.ai/website-ui', version: '6.1.1' });
     expect(readFileSync(path.join(projectDirectory, 'README.md'), 'utf8')).toContain(
       `pnpm add @moldea.ai/website-ui@${packResult.version}`,
     );
@@ -1336,12 +1336,11 @@ describe('published website UI package', () => {
                   .analyze()
               ).violations,
             ).toStrictEqual([]);
-            // finding codes wrap only after separators, never mid-word
+            // finding-card codes keep the complete text in a single ellipsis line
             const separatedCode = finding.getByText('MOLDEA_REFERENCE_MISSING', { exact: true });
             expect(await separatedCode.textContent()).toBe('MOLDEA_REFERENCE_MISSING');
-            expect(await separatedCode.evaluate((node) => node.innerHTML)).toBe(
-              'MOLDEA_<wbr>REFERENCE_<wbr>MISSING',
-            );
+            expect(await separatedCode.getAttribute('data-code-text')).toBe('ellipsis');
+            expect(await separatedCode.locator('wbr').count()).toBe(0);
             expect(
               await page
                 .getByRole('link', {
