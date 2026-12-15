@@ -212,10 +212,16 @@ describe('production discovery guards', () => {
       'data-inspection-outcome="Passed"',
       'unsupported outcome',
     ],
+    // Change the visible code and its quoted JSON value independently.
     [
-      'MOLDEA_REFERENCE_MISSING',
-      'MOLDEA_REFERENCE_UNKNOWN',
-      'finding record does not match execution',
+      '>MOLDEA_REFERENCE_MISSING<',
+      '>MOLDEA_REFERENCE_UNKNOWN<',
+      'unsupported outcome for policy-reference-missing',
+    ],
+    [
+      '>"MOLDEA_REFERENCE_MISSING"<',
+      '>"MOLDEA_REFERENCE_UNKNOWN"<',
+      'finding record does not match execution policy-reference-missing',
     ],
   ])('rejects an unsupported capability claim %s', (marker, replacement, message) => {
     replaceArtifactText('capabilities/index.html', marker, replacement);

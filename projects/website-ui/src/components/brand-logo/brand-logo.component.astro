@@ -22,6 +22,8 @@ const {
   lightLogoPath,
   suffix,
 } = Astro.props;
+const width = compact ? 207 : 954;
+const height = compact ? 215 : 210;
 const darkAssetPath = compact ? darkCompactLogoPath : darkLogoPath;
 const lightAssetPath = compact ? lightCompactLogoPath : lightLogoPath;
 ---
@@ -34,15 +36,15 @@ const lightAssetPath = compact ? lightCompactLogoPath : lightLogoPath;
   <img
     class="hidden h-8 w-auto dark:block"
     src={withBase(darkAssetPath, basePath)}
-    width={compact ? 185 : 942}
-    height="210"
+    {width}
+    {height}
     alt=""
   />
   <img
     class="h-8 w-auto dark:hidden"
     src={withBase(lightAssetPath, basePath)}
-    width={compact ? 185 : 942}
-    height="210"
+    {width}
+    {height}
     alt=""
   />
   {
