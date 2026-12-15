@@ -107,6 +107,8 @@ Every indexable page publishes a unique title and description, an absolute self-
 
 The site commits copies of the exports from the private `moldea-assets` repository. Copy the six light and dark PNGs from `logo/` to `public/logo/`, the Cloud favicon from `favicon/cloud/favicon.ico` to `public/favicon.ico`, and `open-graph/ogimage.png` to `public/open-graph/ogimage.png`. When preparing a public package release, refresh its `cover.png` from the approved sharing image. Each cover is a declared package file, so changing one requires a [package release](../../docs/npm-releases.md). Verify the deployed base path, theme selection and image dimensions when refreshing these files.
 
+From the repository root, run `pnpm brand:check` to verify the website and package covers offline. The [artwork pins](../../scripts/brand/brand.ts) record the source revision, export path, size and SHA-256. Update them from the approved source when copying artwork. A package keeps its existing cover pin until its release, even if the website advances first.
+
 Page-local tests use Astro's native underscore exclusion, such as `src/pages/getting-started/_index.test-e2e.ts`. The prefix is the framework-specific exception to ordinary source-derived test naming: Astro ignores the route, Playwright still discovers the test, and TypeScript still checks it. Artifact verification rejects emitted test filenames and verifies the guide, search/LLM handoffs, and real example states. A Vite preview server's fallback status is not proof that a route was or was not emitted.
 
 The sibling platform repository is a design and specification reference only. The build never imports it, links it as a workspace, fetches private files, or requires it in CI.

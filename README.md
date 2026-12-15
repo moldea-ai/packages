@@ -14,6 +14,7 @@ The format reference documents the structure checked by Core. Its current catalo
 | Read the public format contract                                                            | [Repository Format](specifications/repository-format.md); Core supplies its executable reference implementation.                      |
 | Inspect a package's public behavior or API                                                 | Its README and docs under [projects/](projects/), with public contracts kept outside workspace docs.                                  |
 | Prepare, publish or recover a package release                                              | [npm releases](docs/npm-releases.md), including version relevance and exact-source qualification.                                     |
+| Use official logos, favicons or covers                                                     | [Artwork](apps/website/README.md#design-and-rendering) covers site copies and release pins.                                           |
 | Work on the documentation website                                                          | [Packages website](apps/website/README.md), with source discovery, verification and deployment.                                       |
 | Integrate reviewed changes                                                                 | [Delivery](docs/delivery.md), defining ordered stops, operators and evidence.                                                         |
 
