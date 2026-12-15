@@ -267,7 +267,7 @@ describe('published website UI package', () => {
     const packResult = JSON.parse(output) as IPackDryRunResult;
     const packedPaths = packResult.files.map((file) => file.path);
 
-    expect(packResult).toMatchObject({ name: '@moldea.ai/website-ui', version: '6.1.1' });
+    expect(packResult).toMatchObject({ name: '@moldea.ai/website-ui', version: '6.1.2' });
     expect(readFileSync(path.join(projectDirectory, 'README.md'), 'utf8')).toContain(
       `pnpm add @moldea.ai/website-ui@${packResult.version}`,
     );
@@ -615,6 +615,7 @@ describe('published website UI package', () => {
         '      <span slot="brand">Fixture brand</span>',
         '    </SiteHeader>',
         '    <BrandLogo compact darkCompactLogoPath="/dark-icon.png" darkLogoPath="/dark.png" homeLabel="Fixture home" lightCompactLogoPath="/light-icon.png" lightLogoPath="/light.png" suffix="fixture" />',
+        '    <BrandLogo basePath="/preview/" darkCompactLogoPath="/dark-icon.png" darkLogoPath="/dark.png" homeLabel="Preview home" lightCompactLogoPath="/light-icon.png" lightLogoPath="/light.png" />',
         '    <Breadcrumbs items={[{ href: "/", label: "Home" }, { label: "moldea Fixture" }]} />',
         '    <p>Use moldea here and preserve @moldea.ai/core as one token.</p>',
         '    {conversationDocument.blocks.map((block) => block.kind === "html" ? <div set:html={block.html} /> : <Conversation>{block.messages.map((message) => <ConversationMessage role={message.role}><div set:html={message.html} /></ConversationMessage>)}</Conversation>)}',
@@ -1053,6 +1054,26 @@ describe('published website UI package', () => {
               document.documentElement.className = selectedTheme;
             }, theme);
             expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
+            for (const [name, href, src, imageWidth, imageHeight] of [
+              ['Fixture home', '/', `/${theme}-icon.png`, '207', '215'],
+              ['Preview home', '/preview/', `/preview/${theme}.png`, '954', '210'],
+            ] as const) {
+              const brand = page.getByRole('link', { name, exact: true });
+              expect(await brand.getAttribute('href')).toBe(href);
+              const displayed = await brand.locator('img').evaluateAll((images) =>
+                images
+                  .filter((image) => getComputedStyle(image).display !== 'none')
+                  .map((image) => ({
+                    src: image.getAttribute('src'),
+                    width: image.getAttribute('width'),
+                    height: image.getAttribute('height'),
+                    alt: image.getAttribute('alt'),
+                  })),
+              );
+              expect(displayed).toStrictEqual([
+                { src, width: imageWidth, height: imageHeight, alt: '' },
+              ]);
+            }
             for (const control of [
               page.getByRole('tab', { name: 'First', exact: true }),
               page.getByRole('tab', { name: 'Second', exact: true }),
