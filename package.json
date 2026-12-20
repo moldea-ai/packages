@@ -20,6 +20,7 @@
     "pnpm": "11.9.0"
   },
   "scripts": {
+    "brand:check": "pnpm test:root:integration scripts/brand/brand.test-integration.ts",
     "build": "turbo run build",
     "ci:plan": "node scripts/ci/plan.ts",
     "ci:run": "node scripts/ci/run.ts",

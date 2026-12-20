@@ -36,3 +36,7 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
 # Local agent planning
 /coding-agent-planning/
+
+# Local brand skill links
+/.agents/skills/moldea-brand
+/.claude/skills/moldea-brand
