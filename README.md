@@ -25,4 +25,4 @@ The format reference documents the structure checked by Core. Its current catalo
 | [`apps/`](apps/)                     | Private applications, including the packages website |
 | [`specifications/`](specifications/) | Public cross-package contracts                       |
 
-`docs/` holds concise durable workspace guidance. API and HTTP endpoint references remain with their owning projects. Intended product requirements, implemented contracts and published availability have distinct owners, described in the detailed blueprint.
+`docs/` holds concise durable workspace guidance. API and HTTP endpoint references remain with their owning projects. Intended product requirements, implemented contracts and published availability have distinct owners, described in the detailed blueprint. `project-specification/` is a read-only link to moldea's project context in the sibling `platform` checkout; go there for product meaning, naming and decisions, and change that context only in `platform`.
