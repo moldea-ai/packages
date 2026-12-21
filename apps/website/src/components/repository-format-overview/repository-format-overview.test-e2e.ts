@@ -7,9 +7,7 @@ import { loadWebsiteModel } from '../../lib/generation/generation.ts';
 const basePath = process.env.BASE_PATH ?? DEFAULT_BASE_PATH;
 const toPublicPath = (route: string): string => withBase(route, basePath);
 
-test('distinguishes required repository files from optional project knowledge', async ({
-  page,
-}) => {
+test('distinguishes required repository files from optional project context', async ({ page }) => {
   await page.goto(toPublicPath('/'));
   const overview = page.getByRole('region', { name: 'The structure behind every evaluation.' });
   const files = overview.getByRole('list', { name: 'moldea directory' });

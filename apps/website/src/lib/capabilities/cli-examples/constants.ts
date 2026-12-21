@@ -28,7 +28,7 @@ export const CLI_FIXTURE_FILES: IFixtureFile[] = [
   },
   {
     path: '/moldea/context/ignored.md',
-    content: 'This ignored draft is not part of the selected knowledge.\n',
+    content: 'This ignored draft is not part of the selected context.\n',
   },
   {
     path: '/moldea/context/long-policy.md',

@@ -7,7 +7,7 @@ order: 0
 
 # Get started with moldea
 
-Start with your project's purpose, rules, and decisions in Git. `moldea` brings relevant project context into coding-agent planning and development; the packages documented here make that knowledge readable and structurally checkable.
+Start with your project's purpose, rules, and decisions in Git. `moldea` brings relevant project context into coding-agent planning and development; the packages documented here make it readable and structurally checkable.
 
 Runtime agents and their instructions use the same foundation when your project needs them.
 
@@ -17,7 +17,7 @@ Start with the [`moldea Agent Skill`](https://skill.moldea.ai/). It guides repos
 
 The guide offers optional video walkthroughs for installing and using the Skill, followed by keeping project context and code aligned.
 
-The packages documented here are the underlying tools. Installing a package alone does not adopt the repository or write its project knowledge for you.
+The packages documented here are the underlying tools. Installing a package alone does not adopt the repository or write its project context for you.
 
 ## Collaborate in Cloud
 

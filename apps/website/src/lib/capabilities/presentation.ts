@@ -203,7 +203,7 @@ export const getCapabilityOutcome = (example: ICapabilityCase): ICapabilityOutco
       example.id === 'snapshot-comparison'
         ? 'Changes identified'
         : example.id === 'manifest-change-relevance'
-          ? 'Related knowledge identified'
+          ? 'Related project context identified'
           : example.id === 'normalized-digests'
             ? 'Text changes produce a different fingerprint'
             : 'Recorded facts returned',

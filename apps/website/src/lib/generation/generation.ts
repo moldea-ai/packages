@@ -396,7 +396,7 @@ export const createLlmsText = (
     summary:
       'Open-source CLI and TypeScript packages for project context, decision records, and structural checks in Git.',
     details: [
-      'These tools read project knowledge, check declared files, and inspect explicit TypeScript and JavaScript ESM exports. Coverage states which checks ran. Runtime wiring, code semantics, and agent behavior are not checked.',
+      'These tools read project context, check declared files, and inspect explicit TypeScript and JavaScript ESM exports. Coverage states which checks ran. Runtime wiring, code semantics, and agent behavior are not checked.',
       [
         {
           title: gettingStarted.title,

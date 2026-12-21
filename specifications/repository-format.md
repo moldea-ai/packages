@@ -484,7 +484,7 @@ At least one of `bindings` or `affectedBy` must be present when a context entry 
 
 The key must resolve to `/moldea/project.md` or an existing Markdown file under `/moldea/context/**`.
 
-An explicit relationship is semantic project knowledge. The skill should ask follow-up questions rather than invent one when the relationship is unclear.
+An explicit relationship is semantic project context. The skill should ask follow-up questions rather than invent one when the relationship is unclear.
 
 ## Decision records
 

@@ -242,7 +242,7 @@ export const createCliExamples = async (
     examples.push(
       commandCase(
         'cli-inspect-selection',
-        'Tracked files and new, non-ignored knowledge',
+        'Tracked files and new, non-ignored project context',
         'The tracked policy remains selected despite its ignore rule. The untracked policy is included, while the ignored draft is not.',
         'moldea inspect --json',
         inspection.envelope,
@@ -275,7 +275,7 @@ export const createCliExamples = async (
       examples.push(
         commandCase(
           useStdin ? 'cli-scope-stdin' : 'cli-scope-path',
-          useStdin ? 'Match a set of changed paths' : 'Ask which knowledge a path affects',
+          useStdin ? 'Match a set of changed paths' : 'Ask which project context a path affects',
           useStdin
             ? 'NUL-delimited input accepts several logical paths. The unrelated logo does not create a match.'
             : 'The scope operation matches changed paths using only manifest declarations.',
@@ -383,7 +383,7 @@ export const createCliExamples = async (
       commandCase(
         'cli-content-refusal',
         'The content command refuses source code',
-        'This command reads project knowledge documents, not application source files.',
+        'This command reads project context documents, not application source files.',
         'moldea content --path /src/returns/policy.ts --json',
         refused.envelope,
         refused.exitStatus,

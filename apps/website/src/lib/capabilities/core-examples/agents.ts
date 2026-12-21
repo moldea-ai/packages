@@ -48,7 +48,7 @@ export const AGENT_EXAMPLES: ICoreExampleDefinition[] = [
         : state === 'empty'
           ? 'The linked policy document is empty'
           : 'The linked policy document is missing',
-      'Canonical context references must identify non-empty knowledge documents.',
+      'Canonical context references must identify non-empty documents.',
       [
         ...createAgentEntries(`${agentFieldsPrefix}    context: [/moldea/context/returns.md]\n`),
         ...(state === 'missing'
@@ -239,7 +239,7 @@ export const AGENT_EXAMPLES: ICoreExampleDefinition[] = [
   ),
   agentCase(
     'mirror-canonical-destination',
-    'A mirror cannot overwrite canonical knowledge',
+    'A mirror cannot overwrite canonical project context',
     'Mirror destinations must be outside the canonical directory.',
     createAgentEntries(`${agentFieldsPrefix}    mirrors:\n      - /moldea/project.md\n`),
     ['MOLDEA_MIRROR_PATH_INSIDE_MOLDEA'],

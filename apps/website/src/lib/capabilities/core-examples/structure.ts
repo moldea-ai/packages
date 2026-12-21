@@ -45,7 +45,7 @@ export const STRUCTURE_EXAMPLES: ICoreExampleDefinition[] = [
     [
       [
         'utf8-invalid',
-        'Invalid UTF-8 cannot become knowledge',
+        'Invalid UTF-8 cannot become project context',
         'The input bytes do not encode valid UTF-8.',
         new Uint8Array([0xff]),
         'MOLDEA_TEXT_INVALID_UTF8',
@@ -183,7 +183,7 @@ export const STRUCTURE_EXAMPLES: ICoreExampleDefinition[] = [
   projectCase(
     'canonical-unrecognized',
     'An unexpected canonical file',
-    'The knowledge directory has a defined layout.',
+    'The canonical directory has a defined layout.',
     createCoreEntries('version: 1\n', [
       { path: '/moldea/notes.txt', type: 'file', content: 'Return policy notes.\n' },
     ]),

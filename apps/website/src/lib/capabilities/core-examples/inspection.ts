@@ -391,8 +391,8 @@ context:
   const scopeCase = operationCase(
     'manifest-change-relevance',
     'matchManifestScope',
-    'Find the knowledge connected to a change',
-    'A changed code file leads back to the knowledge linked to it.',
+    'Find the project context connected to a change',
+    'A changed code file leads back to the context linked to it.',
     {
       valid: scope.valid,
       relevant: scope.relevant,

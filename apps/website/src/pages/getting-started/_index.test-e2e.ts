@@ -166,7 +166,7 @@ for (const width of [320, 768, 1440]) {
         ['Watch installation walkthrough', 'moldea | Install and use the skill', 'E_tNXGIyv-0'],
         [
           'Watch context-alignment workflow',
-          'Keep project knowledge in Git with moldea',
+          'Keep project context in Git with moldea',
           'j2M65xhlQoc',
         ],
       ] as const) {
